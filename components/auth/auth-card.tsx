@@ -37,90 +37,77 @@ export function AuthCard({ mode }: AuthCardProps) {
 
     if (isLogin) {
       const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
-
-      if (signInError) {
-        setError(signInError.message);
-        setLoading(false);
-        return;
-      }
-
+      if (signInError) { setError(signInError.message); setLoading(false); return; }
       router.push(nextPath);
       router.refresh();
       return;
     }
 
     const { data, error: signUpError } = await supabase.auth.signUp({ email, password });
-
-    if (signUpError) {
-      setError(signUpError.message);
-      setLoading(false);
-      return;
-    }
-
-    if (data.session) {
-      router.push("/app/home");
-      router.refresh();
-      return;
-    }
-
+    if (signUpError) { setError(signUpError.message); setLoading(false); return; }
+    if (data.session) { router.push("/app/home"); router.refresh(); return; }
     setMessage("Account created. Check your email to confirm before logging in.");
     setLoading(false);
   }
 
   return (
-    <Card className="w-full max-w-md p-7 dark:border-slate-700 dark:bg-slate-900/80">
-      <div className="mb-6">
-        <div className="flex items-center justify-between gap-2">
-          <EquatorLogo showName size="md" />
-          <ThemeToggle compact />
+    <div className="w-full max-w-md">
+      <div className="mb-8 text-center">
+        <div className="mb-6 flex justify-center">
+          <EquatorLogo size="lg" />
         </div>
-        <p className="mt-4 font-[var(--font-display)] text-xs uppercase tracking-[0.2em] text-ocean dark:text-sky-300">Equator</p>
-        <h1 className="mt-1 text-2xl font-semibold text-slate-900 dark:text-slate-100">{isLogin ? "Welcome back" : "Create your account"}</h1>
-        <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+        <p className="text-[11px] font-medium uppercase tracking-[0.15em] text-magenta">Equator Revenue OS</p>
+        <h1 className="mt-2 font-[var(--font-display)] text-2xl font-semibold tracking-tight text-ink dark:text-slate-100">
+          {isLogin ? "Welcome back" : "Create your account"}
+        </h1>
+        <p className="mt-1 text-[13px] text-slate-500">
           {isLogin ? "Sign in to access your dashboard." : "Start your multi-tenant dashboard workspace."}
         </p>
       </div>
 
-      <form className="space-y-4" onSubmit={handleSubmit}>
-        <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
-          Email
-          <Input
-            className="mt-1 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
-            type="email"
-            placeholder="you@company.com"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            required
-          />
-        </label>
+      <Card className="p-6">
+        <form className="space-y-4" onSubmit={handleSubmit}>
+          <div>
+            <label className="mb-1.5 block text-[12px] font-medium text-slate-600 dark:text-slate-400">Email</label>
+            <Input
+              type="email"
+              placeholder="you@company.com"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              required
+            />
+          </div>
 
-        <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
-          Password
-          <Input
-            className="mt-1 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
-            type="password"
-            placeholder="••••••••"
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            minLength={8}
-            required
-          />
-        </label>
+          <div>
+            <label className="mb-1.5 block text-[12px] font-medium text-slate-600 dark:text-slate-400">Password</label>
+            <Input
+              type="password"
+              placeholder="Minimum 8 characters"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              minLength={8}
+              required
+            />
+          </div>
 
-        {error ? <p className="text-sm text-red-600">{error}</p> : null}
-        {message ? <p className="text-sm text-mint">{message}</p> : null}
+          {error ? <p className="rounded-lg bg-rose-50 px-3 py-2 text-[13px] text-rose-600 dark:bg-rose-500/10 dark:text-rose-400">{error}</p> : null}
+          {message ? <p className="rounded-lg bg-emerald-50 px-3 py-2 text-[13px] text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400">{message}</p> : null}
 
-        <Button type="submit" className="w-full" disabled={loading}>
-          {loading ? "Please wait..." : isLogin ? "Login" : "Create account"}
-        </Button>
-      </form>
+          <Button type="submit" className="w-full" disabled={loading}>
+            {loading ? "Please wait..." : isLogin ? "Sign in" : "Create account"}
+          </Button>
+        </form>
+      </Card>
 
-      <p className="mt-5 text-sm text-slate-600 dark:text-slate-400">
-        {isLogin ? "Need an account?" : "Already have an account?"} {" "}
-        <Link href={isLogin ? "/signup" : "/login"} className="font-medium text-ocean hover:underline">
-          {isLogin ? "Sign up" : "Log in"}
-        </Link>
-      </p>
-    </Card>
+      <div className="mt-4 flex items-center justify-between">
+        <p className="text-[13px] text-slate-500">
+          {isLogin ? "Need an account?" : "Already have an account?"}{" "}
+          <Link href={isLogin ? "/signup" : "/login"} className="font-medium text-magenta hover:underline">
+            {isLogin ? "Sign up" : "Log in"}
+          </Link>
+        </p>
+        <ThemeToggle compact />
+      </div>
+    </div>
   );
 }

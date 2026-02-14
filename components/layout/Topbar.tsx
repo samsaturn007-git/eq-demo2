@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { EquatorLogo } from "@/components/branding/EquatorLogo";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { Input } from "@/components/ui/input";
 
@@ -16,28 +15,21 @@ export function Topbar({ businessId }: TopbarProps) {
   }).format(new Date());
 
   return (
-    <header className="eq-grid-bg flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 bg-white/75 px-4 py-4 backdrop-blur dark:border-slate-700/70 dark:bg-slate-900/55 md:px-7">
-      <div className="flex items-center gap-3">
-        <EquatorLogo size="md" />
-        <div>
-          <h1 className="font-[var(--font-display)] text-xl font-semibold text-ink dark:text-slate-100">Equator Revenue OS</h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400">{today}</p>
-        </div>
+    <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 bg-white/80 px-4 py-3 backdrop-blur-xl dark:border-white/5 dark:bg-[#0e0e16]/80 md:px-7">
+      <div>
+        <h1 className="font-[var(--font-display)] text-lg font-semibold text-ink">Equator</h1>
+        <p className="text-[11px] text-slate-400">{today}</p>
       </div>
 
       <div className="flex w-full items-center gap-2 md:w-auto">
-        <Input className="hidden w-72 bg-white md:block dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100" placeholder="Search campaigns, creators, orders..." />
+        <Input className="hidden w-72 md:block" placeholder="Search campaigns, creators, orders..." />
         <ThemeToggle compact />
-        <button
-          type="button"
-          className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
-          title="Business switcher stub"
-        >
-          Business: {businessId.slice(0, 8)}...
-        </button>
+        <div className="rounded-lg border border-slate-100 bg-white px-2.5 py-1.5 text-[11px] font-medium text-slate-500 dark:border-white/5 dark:bg-white/[0.03] dark:text-slate-400">
+          {businessId.slice(0, 8)}
+        </div>
         <Link
           href="/logout"
-          className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+          className="rounded-lg border border-slate-100 bg-white px-2.5 py-1.5 text-[11px] font-medium text-slate-500 transition-colors hover:text-slate-700 dark:border-white/5 dark:bg-white/[0.03] dark:text-slate-400 dark:hover:text-slate-200"
         >
           Logout
         </Link>

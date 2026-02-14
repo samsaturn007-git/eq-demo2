@@ -76,13 +76,13 @@ export function NewAutomationComposer() {
 
   return (
     <Card className="space-y-3">
-      <p className="text-sm font-semibold text-slate-900">Create Automation</p>
+      <p className="text-[11px] font-medium uppercase tracking-wider text-slate-400">Create Automation</p>
       <div className="flex flex-wrap gap-2">
         {TEMPLATES.map((template) => (
           <button
             key={template.label}
             type="button"
-            className="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs text-slate-700 hover:bg-slate-50"
+            className="rounded-md border border-slate-200 bg-white px-3 py-1 text-[12px] text-slate-600 transition-colors hover:border-magenta/20 hover:text-magenta dark:border-white/10 dark:bg-white/5 dark:text-slate-400 dark:hover:border-magenta/30 dark:hover:text-magenta"
             onClick={() => {
               setName(template.label);
               setTrigger(template.trigger);
@@ -96,18 +96,17 @@ export function NewAutomationComposer() {
       </div>
 
       <form className="space-y-3" onSubmit={onSubmit}>
-        <label className="block text-sm font-medium text-slate-700">
-          Automation Name
-          <Input className="mt-1" value={name} onChange={(event) => setName(event.target.value)} required />
-        </label>
+        <div>
+          <label className="mb-1.5 block text-[12px] font-medium text-slate-600 dark:text-slate-400">Automation Name</label>
+          <Input value={name} onChange={(event) => setName(event.target.value)} placeholder="e.g. Low ROAS Alert" required />
+        </div>
         <Button type="submit" disabled={loading}>
           {loading ? "Creating..." : "Create"}
         </Button>
       </form>
 
-      {error ? <p className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700">{error}</p> : null}
-      {message ? <p className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-700">{message}</p> : null}
+      {error ? <p className="rounded-lg bg-rose-50 px-3 py-2 text-[13px] text-rose-600 dark:bg-rose-500/10 dark:text-rose-400">{error}</p> : null}
+      {message ? <p className="rounded-lg bg-emerald-50 px-3 py-2 text-[13px] text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400">{message}</p> : null}
     </Card>
   );
 }
-

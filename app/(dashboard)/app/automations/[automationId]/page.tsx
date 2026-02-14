@@ -26,8 +26,9 @@ export default async function AutomationDetailPage({ params }: AutomationDetailP
   return (
     <section className="space-y-6">
       <div>
-        <h2 className="font-[var(--font-display)] text-3xl font-semibold text-ink">{automation?.name ?? "Automation Detail"}</h2>
-        <p className="mt-1 text-sm text-slate-600">Inspect rule payloads and activate or pause execution.</p>
+        <p className="text-[11px] font-medium uppercase tracking-[0.15em] text-magenta">Automation Detail</p>
+        <h2 className="mt-1 font-[var(--font-display)] text-2xl font-semibold tracking-tight text-ink dark:text-slate-100">{automation?.name ?? "Automation Detail"}</h2>
+        <p className="mt-1 text-[13px] text-slate-500">Inspect rule payloads and activate or pause execution.</p>
       </div>
 
       <div className="grid gap-4 md:grid-cols-3">
@@ -37,6 +38,7 @@ export default async function AutomationDetailPage({ params }: AutomationDetailP
       </div>
 
       <Card className="space-y-3">
+        <p className="text-[11px] font-medium uppercase tracking-wider text-slate-400">Status & Controls</p>
         <div className="flex flex-wrap items-center gap-3">
           <Badge variant={statusVariant(automation?.status ?? "neutral")}>{automation?.status ?? "unknown"}</Badge>
           {automation ? (
@@ -52,9 +54,9 @@ export default async function AutomationDetailPage({ params }: AutomationDetailP
       </div>
 
       <Card>
-        <p className="mb-2 text-xs uppercase tracking-[0.1em] text-slate-500">JSON Editor Placeholder</p>
+        <p className="mb-2 text-[11px] font-medium uppercase tracking-wider text-slate-400">Raw Configuration</p>
         <textarea
-          className="min-h-44 w-full rounded-lg border border-slate-300 bg-slate-50 p-3 font-mono text-xs text-slate-700"
+          className="min-h-44 w-full rounded-lg border border-slate-200 bg-slate-50 p-3 font-mono text-xs text-slate-700 dark:border-white/10 dark:bg-white/5 dark:text-slate-300"
           readOnly
           value={JSON.stringify(
             {

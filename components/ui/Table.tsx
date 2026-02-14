@@ -16,10 +16,10 @@ export function Table({ columns, rows, emptyMessage = "No rows." }: TableProps) 
   return (
     <Card className="overflow-x-auto p-0">
       <table className="w-full text-left text-sm">
-        <thead className="bg-slate-100/80 text-slate-600 dark:bg-slate-800/80 dark:text-slate-300">
-          <tr>
+        <thead>
+          <tr className="border-b border-slate-100 dark:border-white/5">
             {columns.map((column) => (
-              <th key={column.key} className="px-4 py-3 text-xs font-semibold uppercase tracking-[0.08em]">
+              <th key={column.key} className="px-4 py-3 text-[11px] font-medium uppercase tracking-wider text-slate-400 dark:text-slate-500">
                 {column.label}
               </th>
             ))}
@@ -27,7 +27,7 @@ export function Table({ columns, rows, emptyMessage = "No rows." }: TableProps) 
         </thead>
         <tbody>
           {rows.map((row, rowIndex) => (
-            <tr key={rowIndex} className="border-t border-slate-100/90 dark:border-slate-700/70">
+            <tr key={rowIndex} className="border-t border-slate-50 transition-colors hover:bg-slate-50/50 dark:border-white/[0.03] dark:hover:bg-white/[0.02]">
               {columns.map((column) => (
                 <td key={column.key} className="px-4 py-3 align-top">
                   {row[column.key]}
@@ -37,7 +37,7 @@ export function Table({ columns, rows, emptyMessage = "No rows." }: TableProps) 
           ))}
           {rows.length === 0 ? (
             <tr>
-              <td className="px-4 py-6 text-slate-500" colSpan={columns.length}>
+              <td className="px-4 py-8 text-center text-sm text-slate-400" colSpan={columns.length}>
                 {emptyMessage}
               </td>
             </tr>

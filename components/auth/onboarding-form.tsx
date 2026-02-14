@@ -119,70 +119,77 @@ export function OnboardingForm() {
   }
 
   return (
-    <Card className="w-full max-w-lg p-7 dark:border-slate-700 dark:bg-slate-900/80">
-      <div className="flex items-center justify-between gap-3">
-        <EquatorLogo showName size="md" />
+    <div className="w-full max-w-lg">
+      <div className="mb-8 text-center">
+        <div className="mb-6 flex justify-center">
+          <EquatorLogo size="lg" />
+        </div>
+        <p className="text-[11px] font-medium uppercase tracking-[0.15em] text-magenta">Equator Revenue OS</p>
+        <h1 className="mt-2 font-[var(--font-display)] text-2xl font-semibold tracking-tight text-ink dark:text-slate-100">
+          Set up your workspace
+        </h1>
+        <p className="mt-1 text-[13px] text-slate-500">
+          This creates your first business tenant and membership.
+        </p>
+      </div>
+
+      <Card className="p-6">
+        <form className="space-y-4" onSubmit={handleSubmit}>
+          <div>
+            <label className="mb-1.5 block text-[12px] font-medium text-slate-600 dark:text-slate-400">Business name</label>
+            <Input
+              placeholder="Acme Growth Co"
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              minLength={2}
+              required
+            />
+          </div>
+
+          <div className="grid gap-4 md:grid-cols-2">
+            <div>
+              <label className="mb-1.5 block text-[12px] font-medium text-slate-600 dark:text-slate-400">City</label>
+              <Input placeholder="Mumbai" value={city} onChange={(event) => setCity(event.target.value)} />
+            </div>
+            <div>
+              <label className="mb-1.5 block text-[12px] font-medium text-slate-600 dark:text-slate-400">Category</label>
+              <Input
+                placeholder="D2C, Services, Retail..."
+                value={category}
+                onChange={(event) => setCategory(event.target.value)}
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="mb-1.5 block text-[12px] font-medium text-slate-600 dark:text-slate-400">Brand tone</label>
+            <Input
+              placeholder="Friendly, direct, premium..."
+              value={tone}
+              onChange={(event) => setTone(event.target.value)}
+            />
+          </div>
+
+          <div>
+            <label className="mb-1.5 block text-[12px] font-medium text-slate-600 dark:text-slate-400">Languages (comma-separated)</label>
+            <Input
+              placeholder="en, hi"
+              value={languages}
+              onChange={(event) => setLanguages(event.target.value)}
+            />
+          </div>
+
+          {error ? <p className="rounded-lg bg-rose-50 px-3 py-2 text-[13px] text-rose-600 dark:bg-rose-500/10 dark:text-rose-400">{error}</p> : null}
+
+          <Button type="submit" className="w-full" disabled={loading}>
+            {loading ? "Creating workspace..." : "Complete onboarding"}
+          </Button>
+        </form>
+      </Card>
+
+      <div className="mt-4 flex justify-end">
         <ThemeToggle compact />
       </div>
-      <h1 className="mt-5 font-[var(--font-display)] text-2xl font-semibold text-slate-900 dark:text-slate-100">Set up your business workspace</h1>
-      <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">This creates your first business tenant and membership.</p>
-
-      <form className="mt-6 space-y-4" onSubmit={handleSubmit}>
-        <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
-          Business name
-          <Input
-            className="mt-1 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
-            placeholder="Acme Growth Co"
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-            minLength={2}
-            required
-          />
-        </label>
-
-        <div className="grid gap-4 md:grid-cols-2">
-          <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
-            City
-            <Input className="mt-1 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100" placeholder="Mumbai" value={city} onChange={(event) => setCity(event.target.value)} />
-          </label>
-
-          <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
-            Category
-            <Input
-              className="mt-1 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
-              placeholder="D2C, Services, Retail..."
-              value={category}
-              onChange={(event) => setCategory(event.target.value)}
-            />
-          </label>
-        </div>
-
-        <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
-          Brand tone
-          <Input
-            className="mt-1 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
-            placeholder="Friendly, direct, premium..."
-            value={tone}
-            onChange={(event) => setTone(event.target.value)}
-          />
-        </label>
-
-        <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
-          Languages (comma-separated)
-          <Input
-            className="mt-1 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
-            placeholder="en, hi"
-            value={languages}
-            onChange={(event) => setLanguages(event.target.value)}
-          />
-        </label>
-
-        {error ? <p className="text-sm text-red-600">{error}</p> : null}
-
-        <Button type="submit" disabled={loading}>
-          {loading ? "Creating workspace..." : "Complete onboarding"}
-        </Button>
-      </form>
-    </Card>
+    </div>
   );
 }

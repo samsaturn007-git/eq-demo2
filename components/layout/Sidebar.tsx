@@ -3,72 +3,97 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { EquatorLogo } from "@/components/branding/EquatorLogo";
-import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { cn } from "@/lib/utils";
 
-const NAV_ITEMS = [
-  { href: "/app/home", label: "Home", short: "HM" },
-  { href: "/app/strategy", label: "Strategy", short: "ST" },
-  { href: "/app/campaigns", label: "Campaigns", short: "CP" },
-  { href: "/app/creators", label: "Creators", short: "CR" },
-  { href: "/app/inbox", label: "Inbox", short: "IN" },
-  { href: "/app/automations", label: "Automations", short: "AU" },
-  { href: "/app/profit", label: "Profit", short: "PF" },
-  { href: "/app/orders", label: "Orders", short: "OR" },
-  { href: "/app/payouts", label: "Payouts", short: "PO" },
-  { href: "/app/brand", label: "Brand", short: "BR" },
-  { href: "/app/agency", label: "Agency", short: "AG" },
-  { href: "/app/settings", label: "Settings", short: "SE" }
+const NAV_SECTIONS = [
+  {
+    label: "Overview",
+    items: [
+      { href: "/app/home", label: "Home", icon: "HM" },
+      { href: "/app/strategy", label: "Strategy", icon: "ST" }
+    ]
+  },
+  {
+    label: "Operations",
+    items: [
+      { href: "/app/campaigns", label: "Campaigns", icon: "CP" },
+      { href: "/app/creators", label: "Creators", icon: "CR" },
+      { href: "/app/inbox", label: "Inbox", icon: "IN" },
+      { href: "/app/automations", label: "Automations", icon: "AU" }
+    ]
+  },
+  {
+    label: "Finance",
+    items: [
+      { href: "/app/profit", label: "Profit", icon: "PF" },
+      { href: "/app/orders", label: "Orders", icon: "OR" },
+      { href: "/app/payouts", label: "Payouts", icon: "PO" }
+    ]
+  },
+  {
+    label: "Workspace",
+    items: [
+      { href: "/app/brand", label: "Brand", icon: "BR" },
+      { href: "/app/agency", label: "Agency", icon: "AG" },
+      { href: "/app/settings", label: "Settings", icon: "SE" }
+    ]
+  }
 ];
 
 export function Sidebar() {
   const pathname = usePathname();
 
   return (
-    <aside className="border-b border-slate-200/80 bg-white/80 backdrop-blur dark:border-slate-700/70 dark:bg-slate-900/80 md:h-screen md:w-72 md:border-b-0 md:border-r">
-      <div className="border-b border-slate-200/70 px-5 py-5 dark:border-slate-700/70">
-        <div className="flex items-center justify-between gap-3">
-          <EquatorLogo showName size="md" />
-          <ThemeToggle compact className="hidden md:inline-flex" />
-        </div>
-        <p className="mt-3 font-[var(--font-display)] text-xs uppercase tracking-[0.2em] text-ocean dark:text-sky-300">Equator SaaS</p>
-        <h2 className="mt-2 text-lg font-semibold text-ink dark:text-slate-100">Command Center</h2>
-        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Demo workspace with live + mock intelligence.</p>
+    <aside className="border-b border-slate-100 bg-white dark:border-white/5 dark:bg-[#0e0e16] md:h-screen md:w-[17rem] md:border-b-0 md:border-r">
+      <div className="px-5 py-5">
+        <EquatorLogo showName size="md" />
+        <p className="mt-4 text-[11px] font-medium uppercase tracking-[0.15em] text-magenta">Revenue OS</p>
       </div>
-      <nav className="flex gap-2 overflow-x-auto px-3 py-4 md:grid md:gap-1 md:overflow-visible md:px-4">
-        {NAV_ITEMS.map((item) => {
-          const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
 
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={cn(
-                "group flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm whitespace-nowrap transition",
-                active
-                  ? "bg-ocean text-white shadow-[0_8px_20px_rgba(11,74,200,0.28)]"
-                  : "text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800/70"
-              )}
-            >
-              <span
-                className={cn(
-                  "inline-flex h-6 w-6 items-center justify-center rounded-md text-[10px] font-semibold",
-                  active
-                    ? "bg-white/20 text-white"
-                    : "bg-slate-200 text-slate-700 group-hover:bg-slate-300 dark:bg-slate-700 dark:text-slate-200 dark:group-hover:bg-slate-600"
-                )}
-              >
-                {item.short}
-              </span>
-              {item.label}
-            </Link>
-          );
-        })}
+      <nav className="flex gap-1 overflow-x-auto px-3 py-2 md:block md:space-y-5 md:overflow-visible md:px-3 md:py-0">
+        {NAV_SECTIONS.map((section) => (
+          <div key={section.label}>
+            <p className="mb-1 hidden px-3 text-[10px] font-medium uppercase tracking-[0.15em] text-slate-400 dark:text-slate-500 md:block">
+              {section.label}
+            </p>
+            <div className="flex gap-1 md:flex-col">
+              {section.items.map((item) => {
+                const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className={cn(
+                      "group flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] font-medium whitespace-nowrap transition-all",
+                      active
+                        ? "bg-magenta/[0.08] text-magenta dark:bg-magenta/10 dark:text-magenta-400"
+                        : "text-slate-500 hover:bg-slate-50 hover:text-slate-700 dark:text-slate-400 dark:hover:bg-white/[0.03] dark:hover:text-slate-200"
+                    )}
+                  >
+                    <span
+                      className={cn(
+                        "inline-flex h-6 w-6 items-center justify-center rounded-md text-[9px] font-semibold tracking-wide",
+                        active
+                          ? "bg-magenta/15 text-magenta dark:bg-magenta/20 dark:text-magenta-300"
+                          : "bg-slate-100 text-slate-400 dark:bg-white/5 dark:text-slate-500"
+                      )}
+                    >
+                      {item.icon}
+                    </span>
+                    {item.label}
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        ))}
       </nav>
-      <div className="hidden px-4 pb-5 md:block">
-        <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800/75">
-          <p className="text-xs uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">Demo Mode</p>
-          <p className="mt-2 text-sm text-slate-700 dark:text-slate-300">Fallback mock data auto-fills all modules when live data is empty.</p>
+
+      <div className="hidden px-4 pb-5 pt-4 md:block">
+        <div className="rounded-lg border border-slate-100 bg-slate-50/50 p-3 dark:border-white/5 dark:bg-white/[0.02]">
+          <p className="text-[10px] font-medium uppercase tracking-[0.15em] text-slate-400">Demo Mode</p>
+          <p className="mt-1.5 text-[12px] leading-relaxed text-slate-500 dark:text-slate-400">Mock data auto-fills when live data is empty.</p>
         </div>
       </div>
     </aside>

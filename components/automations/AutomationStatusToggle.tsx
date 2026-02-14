@@ -55,7 +55,7 @@ export function AutomationStatusToggle({ automationId, currentStatus }: Automati
       <Button type="button" variant="secondary" onClick={onToggle} disabled={loading}>
         {loading ? "Updating..." : status === "active" ? "Pause" : "Activate"}
       </Button>
-      {error ? <p className="text-xs text-rose-600">{error}</p> : null}
+      {error ? <p className="text-[12px] text-rose-600 dark:text-rose-400">{error}</p> : null}
     </div>
   );
 }

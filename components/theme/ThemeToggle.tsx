@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 type Theme = "light" | "dark";
@@ -39,27 +38,30 @@ export function ThemeToggle({ className, compact = false }: ThemeToggleProps) {
 
   if (!mounted) {
     return (
-      <Button
+      <button
         type="button"
-        variant="secondary"
-        className={cn("min-w-28", compact ? "px-2.5 py-1.5 text-xs" : "", className)}
+        className={cn(
+          "rounded-lg border border-slate-100 bg-white px-2.5 py-1.5 text-[11px] font-medium text-slate-400 dark:border-white/5 dark:bg-white/[0.03]",
+          className
+        )}
         disabled
       >
         Theme
-      </Button>
+      </button>
     );
   }
 
   return (
-    <Button
+    <button
       type="button"
-      variant="secondary"
-      className={cn("min-w-28", compact ? "px-2.5 py-1.5 text-xs" : "", className)}
+      className={cn(
+        "rounded-lg border border-slate-100 bg-white px-2.5 py-1.5 text-[11px] font-medium text-slate-500 transition-colors hover:text-slate-700 dark:border-white/5 dark:bg-white/[0.03] dark:text-slate-400 dark:hover:text-slate-200",
+        className
+      )}
       onClick={() => applyTheme(theme === "dark" ? "light" : "dark")}
       aria-label="Toggle theme"
     >
-      {theme === "dark" ? "Light mode" : "Dark mode"}
-    </Button>
+      {compact ? (theme === "dark" ? "\u2600" : "\u263E") : theme === "dark" ? "Light" : "Dark"}
+    </button>
   );
 }
-

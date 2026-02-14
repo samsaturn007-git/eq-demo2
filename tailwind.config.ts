@@ -10,15 +10,30 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        slateBg: "#f5f8ff",
+        slateBg: "#fafafc",
         panel: "#ffffff",
-        ink: "#0d1428",
+        ink: "#0a0a0f",
         ocean: "#0b4ac8",
         mint: "#1ab28a",
-        amber: "#f2b33d"
+        amber: "#f2b33d",
+        magenta: {
+          DEFAULT: "#F020A7",
+          50: "#fef1fa",
+          100: "#fde6f6",
+          200: "#fccced",
+          300: "#fab3e3",
+          400: "#f66dd0",
+          500: "#F020A7",
+          600: "#d11890",
+          700: "#b01278",
+          800: "#8f0f61",
+          900: "#751252"
+        }
       },
       boxShadow: {
-        panel: "0 18px 45px rgba(16, 28, 68, 0.08)"
+        panel: "0 1px 2px rgba(0,0,0,0.03), 0 4px 16px rgba(0,0,0,0.04)",
+        "panel-lg": "0 2px 4px rgba(0,0,0,0.04), 0 8px 24px rgba(0,0,0,0.06)",
+        glow: "0 0 0 1px rgba(240, 32, 167, 0.06), 0 4px 20px rgba(240, 32, 167, 0.08)"
       }
     }
   },
