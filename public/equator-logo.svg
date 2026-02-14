@@ -1,0 +1,7 @@
+<svg width="256" height="256" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Equator logo">
+  <rect width="256" height="256" rx="40" fill="#050505"/>
+  <text x="62" y="170" font-family="Georgia, Times New Roman, serif" font-size="128" font-weight="700" fill="#F5F5F5">E</text>
+  <text x="137" y="176" font-family="Georgia, Times New Roman, serif" font-size="132" font-weight="700" fill="#F020A7">q</text>
+  <rect x="197" y="146" width="24" height="24" transform="rotate(-24 209 158)" fill="#F5F5F5"/>
+</svg>
+
