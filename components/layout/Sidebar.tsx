@@ -10,7 +10,8 @@ const NAV_SECTIONS = [
     label: "Overview",
     items: [
       { href: "/app/home", label: "Home", icon: "HM" },
-      { href: "/app/strategy", label: "Strategy", icon: "ST" }
+      { href: "/app/strategy", label: "Strategy", icon: "ST" },
+      { href: "/app/analytics", label: "Analytics", icon: "AN" }
     ]
   },
   {
@@ -18,6 +19,7 @@ const NAV_SECTIONS = [
     items: [
       { href: "/app/campaigns", label: "Campaigns", icon: "CP" },
       { href: "/app/creators", label: "Creators", icon: "CR" },
+      { href: "/app/content", label: "Content", icon: "CO" },
       { href: "/app/inbox", label: "Inbox", icon: "IN" },
       { href: "/app/automations", label: "Automations", icon: "AU" }
     ]

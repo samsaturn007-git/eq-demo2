@@ -29,7 +29,6 @@ export async function POST(request: Request) {
   const mentionsBrand = /brand|awareness|visibility|reach/.test(lowerPrompt);
   const mentionsSustainable = /sustainable|eco|ethical|conscious/.test(lowerPrompt);
   const mentionsCollection = /collection|launch|product|season/.test(lowerPrompt);
-  const mentionsInfluencer = /influencer|creator|ugc|content/.test(lowerPrompt);
 
   const confidence = (mentionsMargin || mentionsRetention || mentionsBrand) ? 0.82 : 0.74;
 

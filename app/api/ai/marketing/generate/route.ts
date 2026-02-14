@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import { MARKETING_MATERIAL_TEMPLATES } from "@/lib/fashion-demo-data";
 
 export async function POST(request: Request) {
   try {
@@ -16,9 +15,9 @@ export async function POST(request: Request) {
     } else if (type === "email") {
       generated = generateEmail(tone, context);
     } else if (type === "ad-copy") {
-      generated = generateAdCopy(platform, context);
+      generated = generateAdCopy(platform);
     } else if (type === "campaign-brief") {
-      generated = generateCampaignBrief(context);
+      generated = generateCampaignBrief();
     } else {
       return NextResponse.json({ error: "Invalid type" }, { status: 400 });
     }
@@ -35,8 +34,6 @@ export async function POST(request: Request) {
 }
 
 function generateSocialPost(platform: string, tone: string, context: string) {
-  const brandVoice = "elegant, sophisticated, sustainable-focused";
-
   const instagramPosts = [
     {
       caption: `Timeless elegance meets modern sustainability ✨\n\nIntroducing our Spring 2026 collection - where every piece tells a story of conscious craftsmanship. Each design is created to transcend trends and become a cherished part of your wardrobe for years to come.\n\n${context || 'Discover the collection'} - Link in bio.\n\n#LUXEATELIER #SustainableLuxury #TimelessFashion #SlowFashion #ConsciousStyle`,
@@ -118,7 +115,7 @@ function generateEmail(tone: string, context: string) {
   };
 }
 
-function generateAdCopy(platform: string, context: string) {
+function generateAdCopy(platform: string) {
   const metaAds = [
     {
       headline: "Invest in pieces that last beyond seasons",
@@ -160,7 +157,7 @@ function generateAdCopy(platform: string, context: string) {
     : googleAds[0];
 }
 
-function generateCampaignBrief(context: string) {
+function generateCampaignBrief() {
   return {
     title: "Spring 2026 Collection Launch - Influencer Brief",
     objective: "Drive awareness and conversions for our Spring collection through authentic creator storytelling",
@@ -200,7 +197,7 @@ function generateCampaignBrief(context: string) {
 }
 
 function generateSuggestions(type: string) {
-  const suggestions = {
+  const suggestions: Record<string, string[]> = {
     "social-post": [
       "Test different posting times to find optimal engagement",
       "Include user-generated content for authenticity",

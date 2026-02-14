@@ -145,8 +145,9 @@ export function AIInfluencerMatcher({ campaignId, campaignName, campaignObjectiv
           <Badge variant="magenta">Beta</Badge>
         </div>
         <p className="mt-0.5 text-[12px] text-slate-500">
-          Find the perfect creators for "{campaignName}" using AI-powered analysis
+          Find the best creators for &quot;{campaignName}&quot; with objective-aware AI matching.
         </p>
+        <p className="mt-1 text-[11px] text-slate-400">Campaign {campaignId.slice(0, 8)} • {campaignObjective || "No objective set yet."}</p>
       </div>
 
       <form className="space-y-3" onSubmit={onSubmit}>

@@ -22,9 +22,11 @@ type GeneratedContent = {
   targeting?: string;
 };
 
+type MarketingContentType = "social-post" | "email" | "ad-copy" | "campaign-brief";
+
 export function AIMarketingGenerator({ campaignName }: { campaignName: string }) {
   const [loading, setLoading] = useState(false);
-  const [type, setType] = useState<"social-post" | "email" | "ad-copy" | "campaign-brief">("social-post");
+  const [type, setType] = useState<MarketingContentType>("social-post");
   const [platform, setPlatform] = useState("instagram");
   const [tone, setTone] = useState("elegant");
   const [context, setContext] = useState("");
@@ -54,8 +56,9 @@ export function AIMarketingGenerator({ campaignName }: { campaignName: string })
       setGenerated(payload.generated);
       setConfidence(payload.confidence);
       setSuggestions(payload.suggestions || []);
-    } catch (err: any) {
-      setError(err.message || "Failed to generate content");
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : "Failed to generate content";
+      setError(message);
       console.error(err);
     } finally {
       setLoading(false);
@@ -87,7 +90,7 @@ export function AIMarketingGenerator({ campaignName }: { campaignName: string })
             <select
               className="w-full rounded-lg border border-slate-200 bg-white p-2.5 text-[13px] text-slate-700 focus:border-magenta/40 focus:outline-none focus:ring-2 focus:ring-magenta/10 dark:border-white/10 dark:bg-white/5 dark:text-slate-200"
               value={type}
-              onChange={(e) => setType(e.target.value as any)}
+              onChange={(e) => setType(e.target.value as MarketingContentType)}
             >
               <option value="social-post">Social Media Post</option>
               <option value="email">Email Campaign</option>

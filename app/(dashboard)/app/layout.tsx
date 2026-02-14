@@ -12,7 +12,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
       <Sidebar />
       <div className="relative flex min-h-screen flex-col">
         <Topbar businessId={context.businessId} />
-        <main className="flex-1 p-4 pb-36 md:p-7 md:pb-36">{children}</main>
+        <main className="flex-1 p-4 pb-16 md:p-7 md:pb-16">{children}</main>
         <AICommandBar />
       </div>
     </div>

@@ -1,3 +1,5 @@
+"use client";
+
 import Link from "next/link";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { Input } from "@/components/ui/input";
@@ -23,6 +25,18 @@ export function Topbar({ businessId }: TopbarProps) {
 
       <div className="flex w-full items-center gap-2 md:w-auto">
         <Input className="hidden w-72 md:block" placeholder="Search campaigns, creators, orders..." />
+        <button
+          type="button"
+          className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-medium text-slate-500 transition hover:border-magenta/30 hover:text-magenta dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-300"
+          onClick={() => {
+            if (typeof window !== "undefined") {
+              window.dispatchEvent(new Event("eq-open-command-palette"));
+            }
+          }}
+        >
+          Command
+          <span className="ml-1 rounded border border-slate-200 px-1 py-0.5 text-[10px] dark:border-white/10">⌘K</span>
+        </button>
         <ThemeToggle compact />
         <div className="rounded-lg border border-slate-100 bg-white px-2.5 py-1.5 text-[11px] font-medium text-slate-500 dark:border-white/5 dark:bg-white/[0.03] dark:text-slate-400">
           {businessId.slice(0, 8)}

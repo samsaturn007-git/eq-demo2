@@ -1,5 +1,3 @@
-import type { Campaign } from "@/lib/types";
-
 // FASHION-SPECIFIC CAMPAIGN SEEDS FOR LUXE ATELIER DEMO
 
 export const FASHION_CAMPAIGN_SEEDS = [

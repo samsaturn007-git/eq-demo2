@@ -103,3 +103,82 @@ export type Payout = {
   created_at: string;
   updated_at: string;
 };
+
+export type BusinessGoal = {
+  id: string;
+  business_id: string;
+  goal_type: "monthly_revenue";
+  target_value: number;
+  period_start: string;
+  period_end: string;
+  created_by: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type StrategyPlanStep = {
+  title: string;
+  rationale: string;
+  actionLabel?: string;
+  actionType?: string;
+};
+
+export type StrategyPlan = {
+  id: string;
+  business_id: string;
+  user_id: string | null;
+  prompt: string;
+  confidence: number | null;
+  plan: StrategyPlanStep[];
+  created_at: string;
+  updated_at: string;
+};
+
+export type CannedResponse = {
+  id: string;
+  business_id: string;
+  title: string;
+  body: string;
+  category: string | null;
+  created_by: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type TeamMemberRole = "owner" | "admin" | "member";
+
+export type TeamMember = {
+  id: string;
+  business_id: string;
+  user_id: string | null;
+  name: string;
+  email: string;
+  role: TeamMemberRole;
+  status: "active" | "invited";
+  created_at: string;
+  updated_at: string;
+};
+
+export type AutomationRun = {
+  id: string;
+  business_id: string;
+  automation_id: string;
+  trigger_event: string;
+  conditions_met: boolean;
+  action_taken: string;
+  status: "success" | "failed" | "skipped";
+  response_time_ms: number | null;
+  executed_at: string;
+  created_at: string;
+  updated_at: string;
+};
+
+export type WorkspaceSettings = {
+  aiInboxAssist: boolean;
+  payoutDoubleApproval: boolean;
+  strategyAi: boolean;
+  automationSuggestions: boolean;
+  emailNotifications: boolean;
+  slackNotifications: boolean;
+  digestEmails: boolean;
+};
