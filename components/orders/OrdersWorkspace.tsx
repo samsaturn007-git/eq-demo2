@@ -2,9 +2,11 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { Avatar } from "@/components/ui/Avatar";
 import { Badge } from "@/components/ui/Badge";
 import { FilterBar } from "@/components/ui/FilterBar";
 import { SlideOver } from "@/components/ui/SlideOver";
+import { useToast } from "@/components/ui/ToastProvider";
 import { formatCurrency, formatDate } from "@/lib/formatting";
 import type { Campaign, Creator, Order, OrderStatus } from "@/lib/types";
 
@@ -13,6 +15,18 @@ type OrdersWorkspaceProps = {
   campaigns: Campaign[];
   creators: Creator[];
 };
+
+function estimateFraudRisk(order: Order) {
+  let score = 0.04;
+
+  if (Number(order.total ?? 0) > 5000) score += 0.16;
+  if (Number(order.total ?? 0) > 3000) score += 0.08;
+  if (order.status === "returned") score += 0.18;
+  if (order.status === "cancelled") score += 0.22;
+  if (!order.attributed_creator_id) score += 0.05;
+
+  return Math.min(0.94, Number(score.toFixed(2)));
+}
 
 function downloadOrdersCsv(rows: Order[]) {
   const headers = ["order_id", "customer_id", "status", "total", "campaign_id", "creator_id", "margin_estimate", "created_at"];
@@ -42,6 +56,7 @@ function downloadOrdersCsv(rows: Order[]) {
 }
 
 export function OrdersWorkspace({ initialOrders, campaigns, creators }: OrdersWorkspaceProps) {
+  const { notify } = useToast();
   const [orders, setOrders] = useState(initialOrders);
   const [search, setSearch] = useState("");
   const [statusFilters, setStatusFilters] = useState<OrderStatus[]>([]);
@@ -74,6 +89,11 @@ export function OrdersWorkspace({ initialOrders, campaigns, creators }: OrdersWo
 
   function applyBulk(nextStatus: OrderStatus) {
     setOrders((prev) => prev.map((order) => (selectedSet.has(order.id) ? { ...order, status: nextStatus } : order)));
+    notify({
+      tone: "success",
+      title: `${selectedSet.size} orders updated`,
+      description: `Status changed to ${nextStatus}.`
+    });
     setSelectedIds([]);
   }
 
@@ -94,7 +114,14 @@ export function OrdersWorkspace({ initialOrders, campaigns, creators }: OrdersWo
         rightSlot={
           <button
             type="button"
-            onClick={() => downloadOrdersCsv(filteredOrders)}
+            onClick={() => {
+              downloadOrdersCsv(filteredOrders);
+              notify({
+                tone: "info",
+                title: "Orders CSV exported",
+                description: `${filteredOrders.length} rows downloaded.`
+              });
+            }}
             className="rounded-md bg-magenta px-3 py-2 text-xs font-medium text-white"
           >
             Export CSV
@@ -127,7 +154,7 @@ export function OrdersWorkspace({ initialOrders, campaigns, creators }: OrdersWo
       ) : null}
 
       <div className="eq-surface overflow-x-auto rounded-2xl p-0">
-        <table className="w-full text-left text-sm">
+        <table className="w-full min-w-[980px] text-left text-sm">
           <thead>
             <tr className="border-b border-slate-100 dark:border-white/10">
               <th className="px-4 py-3" />
@@ -135,40 +162,54 @@ export function OrdersWorkspace({ initialOrders, campaigns, creators }: OrdersWo
               <th className="px-4 py-3 text-[11px] uppercase tracking-wider text-slate-400">Campaign</th>
               <th className="px-4 py-3 text-[11px] uppercase tracking-wider text-slate-400">Customer</th>
               <th className="px-4 py-3 text-[11px] uppercase tracking-wider text-slate-400">Total</th>
+              <th className="px-4 py-3 text-[11px] uppercase tracking-wider text-slate-400">Risk</th>
               <th className="px-4 py-3 text-[11px] uppercase tracking-wider text-slate-400">Status</th>
               <th className="px-4 py-3 text-[11px] uppercase tracking-wider text-slate-400">Date</th>
             </tr>
           </thead>
           <tbody>
-            {filteredOrders.map((order) => (
-              <tr key={order.id} className="cursor-pointer border-t border-slate-100/70 hover:bg-slate-50/60 dark:border-white/5 dark:hover:bg-white/[0.03]" onClick={() => setDetailId(order.id)}>
-                <td className="px-4 py-3" onClick={(event) => event.stopPropagation()}>
-                  <input type="checkbox" checked={selectedSet.has(order.id)} onChange={() => setSelectedIds((prev) => prev.includes(order.id) ? prev.filter((id) => id !== order.id) : [...prev, order.id])} />
-                </td>
-                <td className="px-4 py-3 font-medium">{order.external_order_id ?? order.id.slice(0, 8)}</td>
-                <td className="px-4 py-3">
-                  {order.campaign_id ? (
-                    <Link href={`/app/campaigns/${order.campaign_id}`} onClick={(event) => event.stopPropagation()} className="text-magenta hover:underline">
-                      {campaignMap.get(order.campaign_id)?.name ?? order.campaign_id.slice(0, 8)}
-                    </Link>
-                  ) : (
-                    "-"
-                  )}
-                </td>
-                <td className="px-4 py-3">
-                  {order.customer_id ? (
-                    <Link href="/app/inbox" onClick={(event) => event.stopPropagation()} className="text-magenta hover:underline">
-                      {order.customer_id}
-                    </Link>
-                  ) : "-"}
-                </td>
-                <td className="px-4 py-3 font-medium">{formatCurrency(Number(order.total ?? 0))}</td>
-                <td className="px-4 py-3">
-                  <Badge variant={order.status === "delivered" ? "success" : order.status === "returned" || order.status === "cancelled" ? "danger" : "info"}>{order.status}</Badge>
-                </td>
-                <td className="px-4 py-3 text-xs text-slate-500">{formatDate(order.created_at)}</td>
-              </tr>
-            ))}
+            {filteredOrders.map((order) => {
+              const fraudRisk = estimateFraudRisk(order);
+              const highValue = Number(order.total ?? 0) >= 5000;
+
+              return (
+                <tr key={order.id} className={`cursor-pointer border-t border-slate-100/70 hover:bg-slate-50/60 dark:border-white/5 dark:hover:bg-white/[0.03] ${highValue ? "bg-amber-50/25 dark:bg-amber-500/5" : ""}`} onClick={() => setDetailId(order.id)}>
+                  <td className="px-4 py-3" onClick={(event) => event.stopPropagation()}>
+                    <input type="checkbox" checked={selectedSet.has(order.id)} onChange={() => setSelectedIds((prev) => prev.includes(order.id) ? prev.filter((id) => id !== order.id) : [...prev, order.id])} />
+                  </td>
+                  <td className="px-4 py-3 font-medium">{order.external_order_id ?? order.id.slice(0, 8)}</td>
+                  <td className="px-4 py-3">
+                    {order.campaign_id ? (
+                      <Link href={`/app/campaigns/${order.campaign_id}`} onClick={(event) => event.stopPropagation()} className="text-magenta hover:underline">
+                        {campaignMap.get(order.campaign_id)?.name ?? order.campaign_id.slice(0, 8)}
+                      </Link>
+                    ) : (
+                      "-"
+                    )}
+                  </td>
+                  <td className="px-4 py-3">
+                    {order.customer_id ? (
+                      <div className="flex items-center gap-2">
+                        <Avatar label={order.customer_id} size="sm" />
+                        <Link href="/app/inbox" onClick={(event) => event.stopPropagation()} className="text-magenta hover:underline">
+                          {order.customer_id}
+                        </Link>
+                      </div>
+                    ) : "-"}
+                  </td>
+                  <td className="px-4 py-3 font-medium">{formatCurrency(Number(order.total ?? 0))}</td>
+                  <td className="px-4 py-3">
+                    <Badge variant={fraudRisk > 0.4 ? "danger" : fraudRisk > 0.2 ? "warning" : "success"}>
+                      {(fraudRisk * 100).toFixed(0)}%
+                    </Badge>
+                  </td>
+                  <td className="px-4 py-3">
+                    <Badge variant={order.status === "delivered" ? "success" : order.status === "returned" || order.status === "cancelled" ? "danger" : "info"}>{order.status}</Badge>
+                  </td>
+                  <td className="px-4 py-3 text-xs text-slate-500">{formatDate(order.created_at)}</td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>
@@ -181,6 +222,21 @@ export function OrdersWorkspace({ initialOrders, campaigns, creators }: OrdersWo
       >
         {detailOrder ? (
           <div className="space-y-4">
+            {(() => {
+              const fraudRisk = estimateFraudRisk(detailOrder);
+              return (
+                <div className="rounded-xl border border-slate-100 p-3 dark:border-white/10">
+                  <p className="text-xs uppercase tracking-wider text-slate-400">Risk Profile</p>
+                  <div className="mt-1 flex items-center justify-between">
+                    <p className="text-sm font-semibold text-ink dark:text-slate-100">Fraud score {(fraudRisk * 100).toFixed(0)}%</p>
+                    <Badge variant={fraudRisk > 0.4 ? "danger" : fraudRisk > 0.2 ? "warning" : "success"}>
+                      {fraudRisk > 0.4 ? "Review" : fraudRisk > 0.2 ? "Monitor" : "Low risk"}
+                    </Badge>
+                  </div>
+                </div>
+              );
+            })()}
+
             <div className="rounded-xl border border-slate-100 p-3 dark:border-white/10">
               <p className="text-xs uppercase tracking-wider text-slate-400">Customer</p>
               <p className="mt-1 text-sm font-semibold text-ink dark:text-slate-100">{detailOrder.customer_id ?? "Unknown"}</p>
@@ -192,9 +248,12 @@ export function OrdersWorkspace({ initialOrders, campaigns, creators }: OrdersWo
               <p className="mt-1 text-sm text-slate-700 dark:text-slate-200">
                 Campaign: {detailOrder.campaign_id ? campaignMap.get(detailOrder.campaign_id)?.name ?? detailOrder.campaign_id : "Unattributed"}
               </p>
-              <p className="text-sm text-slate-700 dark:text-slate-200">
-                Creator: {detailOrder.attributed_creator_id ? creatorMap.get(detailOrder.attributed_creator_id)?.handle ?? detailOrder.attributed_creator_id : "Unknown"}
-              </p>
+              <div className="mt-1 flex items-center gap-2 text-sm text-slate-700 dark:text-slate-200">
+                <Avatar label={creatorMap.get(detailOrder.attributed_creator_id ?? "")?.handle ?? "Unknown"} size="sm" />
+                <p>
+                  Creator: {detailOrder.attributed_creator_id ? creatorMap.get(detailOrder.attributed_creator_id)?.handle ?? detailOrder.attributed_creator_id : "Unknown"}
+                </p>
+              </div>
             </div>
 
             <div className="rounded-xl border border-slate-100 p-3 dark:border-white/10">

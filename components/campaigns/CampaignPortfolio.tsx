@@ -2,11 +2,13 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { Avatar } from "@/components/ui/Avatar";
 import { Badge } from "@/components/ui/Badge";
 import { DropdownMenu } from "@/components/ui/DropdownMenu";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { FilterBar } from "@/components/ui/FilterBar";
 import { Tabs } from "@/components/ui/Tabs";
+import { useToast } from "@/components/ui/ToastProvider";
 import { formatCurrency, formatDate, formatPercent } from "@/lib/formatting";
 import type { Campaign, CampaignStatus } from "@/lib/types";
 
@@ -15,6 +17,43 @@ type CampaignPortfolioProps = {
 };
 
 const STATUS_OPTIONS: CampaignStatus[] = ["draft", "recruiting", "live", "paused", "completed"];
+
+function estimatedPacing(campaign: Campaign) {
+  const budget = Number(campaign.budget ?? 0);
+  const base = campaign.status === "live" ? 0.72 : campaign.status === "paused" ? 0.46 : campaign.status === "completed" ? 1 : 0.28;
+  const spend = budget * base;
+  const utilization = budget > 0 ? spend / budget : 0;
+
+  const start = campaign.start_at ? new Date(campaign.start_at) : null;
+  const end = campaign.end_at ? new Date(campaign.end_at) : null;
+  const now = new Date();
+
+  let expected = 0.5;
+
+  if (start && end && end > start) {
+    const elapsed = Math.min(Math.max(now.getTime() - start.getTime(), 0), end.getTime() - start.getTime());
+    expected = (elapsed / (end.getTime() - start.getTime())) || 0.5;
+  }
+
+  const delta = utilization - expected;
+
+  if (delta > 0.15) {
+    return { label: "Fast Spend", variant: "warning" as const, utilization };
+  }
+
+  if (delta < -0.15) {
+    return { label: "Slow Spend", variant: "danger" as const, utilization };
+  }
+
+  return { label: "On Track", variant: "success" as const, utilization };
+}
+
+function pseudoCreators(campaign: Campaign) {
+  const seed = (campaign.name ?? campaign.id).replace(/[^a-zA-Z]/g, "").slice(0, 6).toLowerCase();
+  const base = seed || "crew";
+
+  return [`@${base}.maya`, `@${base}.liv`, `@${base}.zoe`];
+}
 
 function downloadCsv(rows: Campaign[]) {
   const headers = ["id", "name", "status", "budget", "commission_rate", "start_at", "end_at"];
@@ -46,6 +85,7 @@ function downloadCsv(rows: Campaign[]) {
 
 export function CampaignPortfolio({ initialCampaigns }: CampaignPortfolioProps) {
   const [campaigns, setCampaigns] = useState(initialCampaigns);
+  const { notify } = useToast();
   const [view, setView] = useState("table");
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState("updated_desc");
@@ -75,7 +115,7 @@ export function CampaignPortfolio({ initialCampaigns }: CampaignPortfolioProps) 
   const selectedSet = useMemo(() => new Set(selectedIds), [selectedIds]);
   const allVisibleSelected = filteredCampaigns.length > 0 && filteredCampaigns.every((campaign) => selectedSet.has(campaign.id));
 
-  async function updateStatus(campaignId: string, status: CampaignStatus) {
+  async function updateStatus(campaignId: string, status: CampaignStatus, silent = false) {
     const response = await fetch(`/api/campaigns/${campaignId}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
@@ -83,10 +123,24 @@ export function CampaignPortfolio({ initialCampaigns }: CampaignPortfolioProps) 
     });
 
     if (!response.ok) {
+      if (!silent) {
+        notify({
+          tone: "error",
+          title: "Campaign update failed",
+          description: "The status change was not saved."
+        });
+      }
       return;
     }
 
     setCampaigns((prev) => prev.map((campaign) => (campaign.id === campaignId ? { ...campaign, status, updated_at: new Date().toISOString() } : campaign)));
+    if (!silent) {
+      notify({
+        tone: "success",
+        title: `Campaign moved to ${status}`,
+        description: "Portfolio view updated."
+      });
+    }
   }
 
   async function runBulk(action: "paused" | "live") {
@@ -97,9 +151,15 @@ export function CampaignPortfolio({ initialCampaigns }: CampaignPortfolioProps) 
     }
 
     setBulkLoading(true);
-    await Promise.all(targetIds.map((id) => updateStatus(id, action)));
+    await Promise.all(targetIds.map((id) => updateStatus(id, action, true)));
     setBulkLoading(false);
     setSelectedIds([]);
+
+    notify({
+      tone: "success",
+      title: `${targetIds.length} campaigns updated`,
+      description: `Bulk action applied: ${action}.`
+    });
   }
 
   function toggleStatus(status: CampaignStatus) {
@@ -179,7 +239,15 @@ export function CampaignPortfolio({ initialCampaigns }: CampaignPortfolioProps) 
             </button>
             <button
               type="button"
-              onClick={() => downloadCsv(filteredCampaigns.filter((campaign) => selectedSet.has(campaign.id)))}
+              onClick={() => {
+                const rows = filteredCampaigns.filter((campaign) => selectedSet.has(campaign.id));
+                downloadCsv(rows);
+                notify({
+                  tone: "info",
+                  title: "Campaign CSV exported",
+                  description: `${rows.length} rows downloaded.`
+                });
+              }}
               className="rounded-md bg-magenta px-2.5 py-1 text-xs font-medium text-white"
             >
               Export CSV
@@ -197,7 +265,7 @@ export function CampaignPortfolio({ initialCampaigns }: CampaignPortfolioProps) 
 
       {view === "table" && filteredCampaigns.length > 0 ? (
         <div className="eq-surface overflow-x-auto rounded-2xl p-0">
-          <table className="w-full min-w-[860px] text-left text-sm">
+          <table className="w-full min-w-[980px] text-left text-sm">
             <thead>
               <tr className="border-b border-slate-100 dark:border-white/10">
                 <th className="px-4 py-3">
@@ -212,49 +280,76 @@ export function CampaignPortfolio({ initialCampaigns }: CampaignPortfolioProps) 
                 <th className="px-4 py-3 text-[11px] uppercase tracking-wider text-slate-400">Campaign</th>
                 <th className="px-4 py-3 text-[11px] uppercase tracking-wider text-slate-400">Status</th>
                 <th className="px-4 py-3 text-[11px] uppercase tracking-wider text-slate-400">Budget</th>
+                <th className="px-4 py-3 text-[11px] uppercase tracking-wider text-slate-400">Pacing</th>
                 <th className="px-4 py-3 text-[11px] uppercase tracking-wider text-slate-400">Commission</th>
                 <th className="px-4 py-3 text-[11px] uppercase tracking-wider text-slate-400">Timeline</th>
                 <th className="px-4 py-3 text-[11px] uppercase tracking-wider text-slate-400">Actions</th>
               </tr>
             </thead>
             <tbody>
-              {filteredCampaigns.map((campaign) => (
-                <tr key={campaign.id} className="border-t border-slate-100/70 dark:border-white/5">
-                  <td className="px-4 py-3">
-                    <input
-                      type="checkbox"
-                      checked={selectedSet.has(campaign.id)}
-                      onChange={() => toggleSelection(campaign.id)}
-                    />
-                  </td>
-                  <td className="px-4 py-3">
-                    <Link href={`/app/campaigns/${campaign.id}`} className="font-medium text-magenta hover:underline">
-                      {campaign.name ?? "Untitled campaign"}
-                    </Link>
-                    <p className="max-w-md truncate text-xs text-slate-500">{campaign.objective ?? "No objective"}</p>
-                  </td>
-                  <td className="px-4 py-3">
-                    <Badge variant={campaign.status === "live" ? "success" : campaign.status === "paused" ? "warning" : "neutral"}>
-                      {campaign.status}
-                    </Badge>
-                  </td>
-                  <td className="px-4 py-3 font-medium">{formatCurrency(Number(campaign.budget ?? 0))}</td>
-                  <td className="px-4 py-3">{formatPercent(Number(campaign.commission_rate ?? 0), 0)}</td>
-                  <td className="px-4 py-3 text-xs text-slate-500">
-                    {formatDate(campaign.start_at)} to {formatDate(campaign.end_at)}
-                  </td>
-                  <td className="px-4 py-3">
-                    <DropdownMenu
-                      label="..."
-                      items={[
-                        { id: "pause", label: "Pause", onSelect: () => updateStatus(campaign.id, "paused") },
-                        { id: "resume", label: "Resume", onSelect: () => updateStatus(campaign.id, "live") },
-                        { id: "complete", label: "Mark Complete", onSelect: () => updateStatus(campaign.id, "completed") }
-                      ]}
-                    />
-                  </td>
-                </tr>
-              ))}
+              {filteredCampaigns.map((campaign) => {
+                const pacing = estimatedPacing(campaign);
+                const creators = pseudoCreators(campaign);
+
+                return (
+                  <tr key={campaign.id} className="border-t border-slate-100/70 dark:border-white/5">
+                    <td className="px-4 py-3">
+                      <input
+                        type="checkbox"
+                        checked={selectedSet.has(campaign.id)}
+                        onChange={() => toggleSelection(campaign.id)}
+                      />
+                    </td>
+                    <td className="px-4 py-3">
+                      <Link href={`/app/campaigns/${campaign.id}`} className="font-medium text-magenta hover:underline">
+                        {campaign.name ?? "Untitled campaign"}
+                      </Link>
+                      <p className="max-w-md truncate text-xs text-slate-500">{campaign.objective ?? "No objective"}</p>
+                      <div className="mt-1.5 flex items-center gap-1">
+                        {creators.map((handle, index) => (
+                          <Avatar
+                            key={handle}
+                            label={handle}
+                            size="sm"
+                            accent={index === 0}
+                            className={`${index > 0 ? "-ml-1.5" : ""} ring-2 ring-white dark:ring-[#0f1018]`}
+                          />
+                        ))}
+                        <span className="ml-1 text-[10px] text-slate-400">{creators.length} creators</span>
+                      </div>
+                    </td>
+                    <td className="px-4 py-3">
+                      <Badge variant={campaign.status === "live" ? "success" : campaign.status === "paused" ? "warning" : "neutral"}>
+                        <span className="inline-flex items-center gap-1.5 capitalize">
+                          {campaign.status === "live" ? <span className="eq-status-dot bg-emerald-500" /> : null}
+                          <span>{campaign.status}</span>
+                        </span>
+                      </Badge>
+                    </td>
+                    <td className="px-4 py-3 font-medium">{formatCurrency(Number(campaign.budget ?? 0))}</td>
+                    <td className="px-4 py-3">
+                      <Badge variant={pacing.variant}>{pacing.label}</Badge>
+                      <div className="mt-1.5 h-1.5 w-24 rounded-full bg-slate-100 dark:bg-white/10">
+                        <div className="h-1.5 rounded-full bg-magenta/75" style={{ width: `${Math.max(6, Math.min(pacing.utilization * 100, 100))}%` }} />
+                      </div>
+                    </td>
+                    <td className="px-4 py-3">{formatPercent(Number(campaign.commission_rate ?? 0), 0)}</td>
+                    <td className="px-4 py-3 text-xs text-slate-500">
+                      {formatDate(campaign.start_at)} to {formatDate(campaign.end_at)}
+                    </td>
+                    <td className="px-4 py-3">
+                      <DropdownMenu
+                        label="..."
+                        items={[
+                          { id: "pause", label: "Pause", onSelect: () => updateStatus(campaign.id, "paused") },
+                          { id: "resume", label: "Resume", onSelect: () => updateStatus(campaign.id, "live") },
+                          { id: "complete", label: "Mark Complete", onSelect: () => updateStatus(campaign.id, "completed") }
+                        ]}
+                      />
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
@@ -271,12 +366,31 @@ export function CampaignPortfolio({ initialCampaigns }: CampaignPortfolioProps) 
               <div className="space-y-2">
                 {filteredCampaigns
                   .filter((campaign) => campaign.status === status)
-                  .map((campaign) => (
-                    <Link key={campaign.id} href={`/app/campaigns/${campaign.id}`} className="block rounded-lg border border-slate-100 p-2.5 transition hover:border-magenta/20 dark:border-white/10">
-                      <p className="text-sm font-medium text-ink dark:text-slate-100">{campaign.name ?? "Untitled"}</p>
-                      <p className="mt-0.5 text-xs text-slate-500">{formatCurrency(Number(campaign.budget ?? 0))}</p>
-                    </Link>
-                  ))}
+                  .map((campaign) => {
+                    const pacing = estimatedPacing(campaign);
+                    const creators = pseudoCreators(campaign);
+
+                    return (
+                      <Link key={campaign.id} href={`/app/campaigns/${campaign.id}`} className="block rounded-lg border border-slate-100 p-2.5 transition hover:border-magenta/20 dark:border-white/10">
+                        <p className="text-sm font-medium text-ink dark:text-slate-100">{campaign.name ?? "Untitled"}</p>
+                        <p className="mt-0.5 text-xs text-slate-500">{formatCurrency(Number(campaign.budget ?? 0))}</p>
+                        <div className="mt-2 flex items-center justify-between gap-2">
+                          <div className="flex items-center">
+                            {creators.map((handle, index) => (
+                              <Avatar
+                                key={handle}
+                                label={handle}
+                                size="sm"
+                                accent={index === 0}
+                                className={`${index > 0 ? "-ml-1.5" : ""} ring-2 ring-white dark:ring-[#0f1018]`}
+                              />
+                            ))}
+                          </div>
+                          <Badge variant={pacing.variant}>{pacing.label}</Badge>
+                        </div>
+                      </Link>
+                    );
+                  })}
               </div>
             </div>
           ))}
@@ -296,7 +410,10 @@ export function CampaignPortfolio({ initialCampaigns }: CampaignPortfolioProps) 
                   <p className="text-xs text-slate-500">{formatDate(campaign.start_at)} to {formatDate(campaign.end_at)}</p>
                 </div>
                 <Badge variant={campaign.status === "live" ? "success" : campaign.status === "paused" ? "warning" : "neutral"}>
-                  {campaign.status}
+                  <span className="inline-flex items-center gap-1.5 capitalize">
+                    {campaign.status === "live" ? <span className="eq-status-dot bg-emerald-500" /> : null}
+                    <span>{campaign.status}</span>
+                  </span>
                 </Badge>
               </div>
             ))}

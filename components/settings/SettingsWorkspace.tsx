@@ -108,7 +108,7 @@ export function SettingsWorkspace({ initialSettings, teamMembers }: SettingsWork
             <div className="rounded-lg border border-slate-100 p-3 dark:border-white/10">
               <p className="text-xs text-slate-400">Current Plan</p>
               <p className="text-lg font-semibold text-ink dark:text-slate-100">Growth</p>
-              <p className="text-xs text-slate-500">$399 / month</p>
+              <p className="text-xs text-slate-500">INR 32,999 / month</p>
             </div>
 
             <div className="space-y-2 text-xs">
@@ -123,7 +123,7 @@ export function SettingsWorkspace({ initialSettings, teamMembers }: SettingsWork
 
           <Card className="space-y-3">
             <p className="text-sm font-semibold text-ink dark:text-slate-100">Billing</p>
-            <p className="text-xs text-slate-500">Payment method: Visa •••• 4269</p>
+            <p className="text-xs text-slate-500">Payment method: UPI AutoPay •••• 4269</p>
             <p className="text-xs text-slate-500">Next invoice: Mar 1, 2026</p>
             <Button>Upgrade Plan</Button>
             <div className="space-y-1 text-xs text-slate-500">

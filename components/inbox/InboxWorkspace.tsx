@@ -1,6 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Image from "next/image";
+import { Avatar } from "@/components/ui/Avatar";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -8,8 +10,10 @@ import { DropdownMenu } from "@/components/ui/DropdownMenu";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { FilterBar } from "@/components/ui/FilterBar";
 import { SlideOver } from "@/components/ui/SlideOver";
-import { formatDateTime } from "@/lib/formatting";
+import { useToast } from "@/components/ui/ToastProvider";
+import { formatCurrency, formatDateTime } from "@/lib/formatting";
 import type { CannedResponse, TeamMember, Thread } from "@/lib/types";
+import { getAvatarImageUrl } from "@/lib/visual-assets";
 
 type InboxWorkspaceProps = {
   threads: Thread[];
@@ -71,7 +75,14 @@ function computeSla(thread: Thread) {
   return { label: `${Math.ceil(remainingMs / 60000)}m left`, variant: "success" as const, ratio };
 }
 
+const QUICK_REPLIES = [
+  "Thanks for the update. I am checking this now and will share details in under 15 minutes.",
+  "I confirmed your referral attribution and everything is tracking correctly.",
+  "I can escalate this to our specialist queue right away if you want priority handling."
+];
+
 export function InboxWorkspace({ threads, cannedResponses, teamMembers }: InboxWorkspaceProps) {
+  const { notify } = useToast();
   const [rows, setRows] = useState<LocalThread[]>(threads.map((thread) => ({ ...thread, assignee: null })));
   const [selectedThreadId, setSelectedThreadId] = useState<string>(threads[0]?.id ?? "");
   const [search, setSearch] = useState("");
@@ -95,14 +106,42 @@ export function InboxWorkspace({ threads, cannedResponses, teamMembers }: InboxW
 
   const messages = selectedThread ? buildThreadMessages(selectedThread) : [];
 
-  function updateThread(threadId: string, patch: Partial<LocalThread>) {
+  function updateThread(threadId: string, patch: Partial<LocalThread>, notice?: string) {
     setRows((prev) => prev.map((thread) => (thread.id === threadId ? { ...thread, ...patch, updated_at: new Date().toISOString() } : thread)));
+
+    if (notice) {
+      notify({
+        tone: "info",
+        title: "Thread updated",
+        description: notice
+      });
+    }
   }
 
   function applyCanned(text: string) {
     setMessageDraft(text);
     setCannedOpen(false);
   }
+
+  function sendReply() {
+    if (!messageDraft.trim()) {
+      notify({
+        tone: "warning",
+        title: "Reply is empty",
+        description: "Draft a message before sending."
+      });
+      return;
+    }
+
+    setMessageDraft("");
+    notify({
+      tone: "success",
+      title: "Reply sent",
+      description: "Conversation updated and SLA timer reset."
+    });
+  }
+
+  const atRiskCount = filteredRows.filter((thread) => computeSla(thread).variant === "warning" || computeSla(thread).variant === "danger").length;
 
   return (
     <div className="space-y-4">
@@ -120,6 +159,12 @@ export function InboxWorkspace({ threads, cannedResponses, teamMembers }: InboxW
         }
       />
 
+      {atRiskCount > 0 ? (
+        <div className="rounded-xl border border-amber-200/70 bg-amber-50/70 px-3 py-2 text-sm text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
+          {atRiskCount} threads are nearing SLA breach. Assign or escalate to avoid misses.
+        </div>
+      ) : null}
+
       <div className="grid gap-4 xl:grid-cols-[40%_60%]">
         <Card className="space-y-2">
           <div className="flex items-center justify-between">
@@ -134,6 +179,7 @@ export function InboxWorkspace({ threads, cannedResponses, teamMembers }: InboxW
               {filteredRows.map((thread) => {
                 const sla = computeSla(thread);
                 const active = selectedThread?.id === thread.id;
+                const unread = thread.status !== "closed" && Date.now() - new Date(thread.last_message_at ?? thread.created_at).getTime() < 4 * 60 * 60 * 1000;
 
                 return (
                   <button
@@ -143,14 +189,18 @@ export function InboxWorkspace({ threads, cannedResponses, teamMembers }: InboxW
                     className={`w-full rounded-lg border p-3 text-left transition ${active ? "border-magenta/40 bg-magenta/5" : "border-slate-100 hover:border-magenta/20 dark:border-white/10"}`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <p className="text-[13px] font-medium text-slate-700 dark:text-slate-200">{thread.customer_id ?? thread.id.slice(0, 8)}</p>
+                      <div className="flex items-center gap-2">
+                        <Avatar label={thread.customer_id ?? thread.id.slice(0, 8)} size="sm" />
+                        <p className="text-[13px] font-medium text-slate-700 dark:text-slate-200">{thread.customer_id ?? thread.id.slice(0, 8)}</p>
+                        {unread ? <span className="eq-status-dot bg-blue-500" /> : null}
+                      </div>
                       <DropdownMenu
                         label="..."
                         items={[
-                          { id: "assign", label: "Assign to me", onSelect: () => updateThread(thread.id, { assignee: "me" }) },
-                          { id: "resolve", label: "Mark resolved", onSelect: () => updateThread(thread.id, { status: "closed" }) },
-                          { id: "escalate", label: "Escalate", onSelect: () => updateThread(thread.id, { status: "needs_handoff" }) },
-                          { id: "snooze", label: "Snooze 2h", onSelect: () => updateThread(thread.id, { last_message_at: new Date(Date.now() - 1000 * 60 * 60).toISOString() }) }
+                          { id: "assign", label: "Assign to me", onSelect: () => updateThread(thread.id, { assignee: "me" }, "Assigned to you.") },
+                          { id: "resolve", label: "Mark resolved", onSelect: () => updateThread(thread.id, { status: "closed" }, "Thread moved to resolved.") },
+                          { id: "escalate", label: "Escalate", onSelect: () => updateThread(thread.id, { status: "needs_handoff" }, "Escalated to handoff queue.") },
+                          { id: "snooze", label: "Snooze 2h", onSelect: () => updateThread(thread.id, { last_message_at: new Date(Date.now() - 1000 * 60 * 60).toISOString() }, "Reminder scheduled in 2 hours.") }
                         ]}
                       />
                     </div>
@@ -175,7 +225,10 @@ export function InboxWorkspace({ threads, cannedResponses, teamMembers }: InboxW
             <>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <p className="text-sm font-semibold text-ink dark:text-slate-100">Conversation: {selectedThread.customer_id ?? selectedThread.id.slice(0, 8)}</p>
+                  <div className="flex items-center gap-2">
+                    <Avatar label={selectedThread.customer_id ?? selectedThread.id.slice(0, 8)} size="sm" />
+                    <p className="text-sm font-semibold text-ink dark:text-slate-100">Conversation: {selectedThread.customer_id ?? selectedThread.id.slice(0, 8)}</p>
+                  </div>
                   <p className="text-xs text-slate-500">{selectedThread.channel ?? "channel"} • {formatDateTime(selectedThread.last_message_at)}</p>
                 </div>
 
@@ -218,18 +271,44 @@ export function InboxWorkspace({ threads, cannedResponses, teamMembers }: InboxW
                   placeholder="Draft a response..."
                   className="min-h-28 w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 focus:border-magenta/40 focus:outline-none dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-100"
                 />
+                <div className="flex flex-wrap gap-1.5">
+                  {QUICK_REPLIES.map((reply, index) => (
+                    <button
+                      key={reply}
+                      type="button"
+                      onClick={() => setMessageDraft(reply)}
+                      className="rounded-full border border-slate-200 px-2 py-0.5 text-[11px] text-slate-500 hover:border-magenta/30 hover:text-magenta dark:border-white/10 dark:text-slate-300"
+                    >
+                      Reply {index + 1}
+                    </button>
+                  ))}
+                </div>
                 <div className="flex justify-end">
-                  <Button size="sm">Send Reply</Button>
+                  <Button size="sm" onClick={sendReply}>Send Reply</Button>
                 </div>
               </div>
 
               {profileOpen ? (
                 <div className="rounded-lg border border-slate-100 p-3 dark:border-white/10">
                   <p className="text-xs font-medium uppercase tracking-wider text-slate-400">Customer Profile</p>
+                  <div className="mt-2 flex items-center gap-2.5">
+                    <Image
+                      src={getAvatarImageUrl(selectedThread.customer_id ?? selectedThread.id)}
+                      alt={`${selectedThread.customer_id ?? "Customer"} profile`}
+                      width={40}
+                      height={40}
+                      sizes="40px"
+                      className="h-10 w-10 rounded-full object-cover ring-1 ring-black/5 dark:ring-white/10"
+                    />
+                    <div>
+                      <p className="text-sm font-medium text-slate-700 dark:text-slate-200">{selectedThread.customer_id ?? "Unknown customer"}</p>
+                      <p className="text-xs text-slate-500">Priority profile with commerce and support context.</p>
+                    </div>
+                  </div>
                   <div className="mt-2 grid gap-2 text-xs md:grid-cols-2">
                     <p>Name: {selectedThread.customer_id ?? "Unknown"}</p>
                     <p>Total orders: {Math.max(1, Math.floor(Math.random() * 9) + 1)}</p>
-                    <p>Lifetime value: ${Math.floor(Math.random() * 900 + 120)}</p>
+                    <p>Lifetime value: {formatCurrency(Math.floor(Math.random() * 120000 + 18000))}</p>
                     <p>Recent order: #{selectedThread.id.slice(0, 6)}</p>
                   </div>
                 </div>

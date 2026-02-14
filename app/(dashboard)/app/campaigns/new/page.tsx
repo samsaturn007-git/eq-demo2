@@ -165,7 +165,7 @@ export default function NewCampaignPage() {
               <div className="space-y-4">
                 <div className="grid gap-4 md:grid-cols-2">
                   <div>
-                    <label className="mb-1.5 block text-[12px] font-medium text-slate-600 dark:text-slate-400">Budget (USD)</label>
+                    <label className="mb-1.5 block text-[12px] font-medium text-slate-600 dark:text-slate-400">Budget (INR)</label>
                     <input
                       type="number"
                       min={1000}

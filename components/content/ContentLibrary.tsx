@@ -1,12 +1,14 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Image from "next/image";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/button";
 import { FilterBar } from "@/components/ui/FilterBar";
 import { SlideOver } from "@/components/ui/SlideOver";
 import { Tabs } from "@/components/ui/Tabs";
 import type { Campaign, Creator } from "@/lib/types";
+import { getContentImage } from "@/lib/visual-assets";
 
 type ContentLibraryProps = {
   campaigns: Campaign[];
@@ -107,7 +109,14 @@ export function ContentLibrary({ campaigns, creators }: ContentLibraryProps) {
               onClick={() => setDetailId(item.id)}
               className="mb-3 w-full break-inside-avoid rounded-xl border border-slate-100 bg-white p-3 text-left shadow-sm transition hover:border-magenta/20 dark:border-white/10 dark:bg-white/[0.03]"
             >
-              <div className="h-40 rounded-lg bg-gradient-to-br from-slate-100 to-slate-50 dark:from-white/5 dark:to-white/[0.02]" />
+              <Image
+                src={getContentImage(item.id)}
+                alt={`${item.title} preview`}
+                width={1200}
+                height={900}
+                sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 33vw"
+                className="h-40 w-full rounded-lg object-cover"
+              />
               <p className="mt-2 text-sm font-semibold text-ink dark:text-slate-100">{item.title}</p>
               <p className="text-xs text-slate-500">{creatorMap.get(item.creatorId)?.handle ?? "Unknown"} • {campaignMap.get(item.campaignId)?.name ?? "Unassigned"}</p>
               <div className="mt-2 flex items-center justify-between">
@@ -124,6 +133,7 @@ export function ContentLibrary({ campaigns, creators }: ContentLibraryProps) {
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-slate-100 dark:border-white/10">
+                <th className="px-4 py-3 text-[11px] uppercase tracking-wider text-slate-400">Preview</th>
                 <th className="px-4 py-3 text-[11px] uppercase tracking-wider text-slate-400">Title</th>
                 <th className="px-4 py-3 text-[11px] uppercase tracking-wider text-slate-400">Campaign</th>
                 <th className="px-4 py-3 text-[11px] uppercase tracking-wider text-slate-400">Creator</th>
@@ -135,6 +145,16 @@ export function ContentLibrary({ campaigns, creators }: ContentLibraryProps) {
             <tbody>
               {filtered.map((item) => (
                 <tr key={item.id} className="cursor-pointer border-t border-slate-100/70 dark:border-white/5" onClick={() => setDetailId(item.id)}>
+                  <td className="px-4 py-3">
+                    <Image
+                      src={getContentImage(item.id, 2)}
+                      alt={`${item.title} thumbnail`}
+                      width={64}
+                      height={36}
+                      sizes="64px"
+                      className="h-9 w-16 rounded object-cover"
+                    />
+                  </td>
                   <td className="px-4 py-3 font-medium text-slate-700 dark:text-slate-200">{item.title}</td>
                   <td className="px-4 py-3 text-xs text-slate-500">{campaignMap.get(item.campaignId)?.name ?? "-"}</td>
                   <td className="px-4 py-3 text-xs text-slate-500">{creatorMap.get(item.creatorId)?.handle ?? "-"}</td>
@@ -175,7 +195,14 @@ export function ContentLibrary({ campaigns, creators }: ContentLibraryProps) {
       >
         {detail ? (
           <div className="space-y-3">
-            <div className="h-64 rounded-lg bg-gradient-to-br from-slate-100 to-slate-50 dark:from-white/5 dark:to-white/[0.02]" />
+            <Image
+              src={getContentImage(detail.id, 1)}
+              alt={`${detail.title} full preview`}
+              width={1200}
+              height={900}
+              sizes="(max-width: 768px) 100vw, 50vw"
+              className="h-64 w-full rounded-lg object-cover"
+            />
             <p className="text-sm text-slate-600 dark:text-slate-300">Creator: {creatorMap.get(detail.creatorId)?.handle ?? "Unknown"}</p>
             <p className="text-sm text-slate-600 dark:text-slate-300">Campaign: {campaignMap.get(detail.campaignId)?.name ?? "Unknown"}</p>
             <p className="text-sm text-slate-600 dark:text-slate-300">Engagement: {detail.engagement.toLocaleString()} • AI Quality {detail.quality}/100</p>

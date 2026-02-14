@@ -45,8 +45,8 @@ const CREATOR_SEEDS: CreatorSeed[] = [
     platform: "instagram",
     followers: 287000,
     engagement_rate: 0.068,
-    location: "New York, NY",
-    languages: ["en"],
+    location: "Mumbai, Maharashtra",
+    languages: ["en", "hi", "mr"],
     fraud_risk_score: 0.05,
     verified: true,
     metadata: { niche: "fashion", audienceAge: "25-34", avgStoryViews: 94000, style: "luxury-minimal" },
@@ -58,8 +58,8 @@ const CREATOR_SEEDS: CreatorSeed[] = [
     platform: "instagram",
     followers: 156000,
     engagement_rate: 0.074,
-    location: "Los Angeles, CA",
-    languages: ["en", "es"],
+    location: "Mumbai, Maharashtra",
+    languages: ["en", "hi"],
     fraud_risk_score: 0.04,
     verified: true,
     metadata: { niche: "fashion", avgReelsViews: 210000, style: "streetwear-chic" },
@@ -71,8 +71,8 @@ const CREATOR_SEEDS: CreatorSeed[] = [
     platform: "youtube",
     followers: 423000,
     engagement_rate: 0.052,
-    location: "Miami, FL",
-    languages: ["en"],
+    location: "Pune, Maharashtra",
+    languages: ["en", "hi", "mr"],
     fraud_risk_score: 0.06,
     verified: true,
     metadata: { niche: "fashion", avgVideoViews: 285000, style: "luxury-lifestyle" },
@@ -84,8 +84,8 @@ const CREATOR_SEEDS: CreatorSeed[] = [
     platform: "tiktok",
     followers: 612000,
     engagement_rate: 0.089,
-    location: "Chicago, IL",
-    languages: ["en"],
+    location: "Delhi, NCR",
+    languages: ["en", "hi"],
     fraud_risk_score: 0.07,
     verified: true,
     metadata: { niche: "fashion", avgVideoViews: 540000, style: "trend-forward" },
@@ -97,8 +97,8 @@ const CREATOR_SEEDS: CreatorSeed[] = [
     platform: "instagram",
     followers: 198000,
     engagement_rate: 0.081,
-    location: "Portland, OR",
-    languages: ["en"],
+    location: "Bengaluru, Karnataka",
+    languages: ["en", "hi"],
     fraud_risk_score: 0.03,
     verified: true,
     metadata: { niche: "fashion", avgComments: 840, style: "minimalist-capsule" },
@@ -110,8 +110,8 @@ const CREATOR_SEEDS: CreatorSeed[] = [
     platform: "youtube",
     followers: 234000,
     engagement_rate: 0.046,
-    location: "Austin, TX",
-    languages: ["en"],
+    location: "Hyderabad, Telangana",
+    languages: ["en", "hi"],
     fraud_risk_score: 0.08,
     verified: true,
     metadata: { niche: "fashion", avgWatchTime: "7m 15s", style: "vintage-romantic" },
@@ -123,8 +123,8 @@ const CREATOR_SEEDS: CreatorSeed[] = [
     platform: "tiktok",
     followers: 389000,
     engagement_rate: 0.094,
-    location: "San Francisco, CA",
-    languages: ["en"],
+    location: "Mumbai, Maharashtra",
+    languages: ["en", "hi"],
     fraud_risk_score: 0.05,
     verified: true,
     metadata: { niche: "fashion", avgClicksPerVideo: 3400, style: "corporate-chic" },
@@ -136,8 +136,8 @@ const CREATOR_SEEDS: CreatorSeed[] = [
     platform: "instagram",
     followers: 167000,
     engagement_rate: 0.071,
-    location: "Santa Barbara, CA",
-    languages: ["en"],
+    location: "Mumbai, Maharashtra",
+    languages: ["en", "hi", "mr"],
     fraud_risk_score: 0.04,
     verified: true,
     metadata: { niche: "fashion", avgSaves: 2100, style: "bohemian-beach" },
@@ -149,8 +149,8 @@ const CREATOR_SEEDS: CreatorSeed[] = [
     platform: "youtube",
     followers: 356000,
     engagement_rate: 0.058,
-    location: "Paris (US-based)",
-    languages: ["en", "fr"],
+    location: "Mumbai, Maharashtra",
+    languages: ["en", "hi"],
     fraud_risk_score: 0.06,
     verified: true,
     metadata: { niche: "fashion", avgCTR: 0.092, style: "high-fashion" },
@@ -162,8 +162,8 @@ const CREATOR_SEEDS: CreatorSeed[] = [
     platform: "tiktok",
     followers: 478000,
     engagement_rate: 0.102,
-    location: "Brooklyn, NY",
-    languages: ["en"],
+    location: "Ahmedabad, Gujarat",
+    languages: ["en", "hi", "gu"],
     fraud_risk_score: 0.05,
     verified: true,
     metadata: { niche: "fashion", avgShares: 4200, style: "edgy-modern" },
@@ -175,8 +175,8 @@ const CREATOR_SEEDS: CreatorSeed[] = [
     platform: "instagram",
     followers: 143000,
     engagement_rate: 0.076,
-    location: "Seattle, WA",
-    languages: ["en"],
+    location: "Jaipur, Rajasthan",
+    languages: ["en", "hi"],
     fraud_risk_score: 0.03,
     verified: true,
     metadata: { niche: "fashion", avgStoryViews: 62000, style: "eco-conscious" },
@@ -188,8 +188,8 @@ const CREATOR_SEEDS: CreatorSeed[] = [
     platform: "youtube",
     followers: 298000,
     engagement_rate: 0.064,
-    location: "Atlanta, GA",
-    languages: ["en"],
+    location: "Kolkata, West Bengal",
+    languages: ["en", "hi", "bn"],
     fraud_risk_score: 0.07,
     verified: true,
     metadata: { niche: "fashion", avgVideoViews: 195000, style: "glamorous-bold" },
@@ -214,19 +214,32 @@ type CampaignSeed = {
 const CAMPAIGN_SEEDS: CampaignSeed[] = [
   {
     id: "fd49c5dc-ebf3-46f6-90e5-8b2132c81001",
+    name: "Mumbai Festive Commerce Sprint",
+    objective: "Drive a high-converting festive push in Mumbai through creator storytelling, limited bundles, and urgency-based social drops.",
+    budget: 50000,
+    commission_rate: 0.2,
+    status: "live",
+    startDaysAgo: 12,
+    endDaysFromNow: 8,
+    brief: "Festival-ready looks, city-outing capsules, and gift guides with creator referral codes focused on Mumbai audience cohorts.",
+    createdDaysAgo: 28,
+    updatedDaysAgo: 1
+  },
+  {
+    id: "fd49c5dc-ebf3-46f6-90e5-8b2132c81002",
     name: "Spring Collection Launch 2026",
-    objective: "Drive 25% increase in brand awareness and 18% lift in DTC sales for new Spring collection through influencer storytelling.",
+    objective: "Drive 25% brand-awareness lift and 18% DTC growth through premium creator placements for the Spring launch window.",
     budget: 95000,
     commission_rate: 0.18,
     status: "live",
     startDaysAgo: 21,
     endDaysFromNow: 24,
-    brief: "Luxury minimalist aesthetic. Creators showcase capsule wardrobe styling with our new Spring pieces. Focus on sustainable fashion narrative and timeless elegance.",
+    brief: "Luxury minimalist aesthetic. Creators showcase capsule wardrobe styling with new Spring pieces and sustainability narrative.",
     createdDaysAgo: 40,
-    updatedDaysAgo: 1
+    updatedDaysAgo: 2
   },
   {
-    id: "fd49c5dc-ebf3-46f6-90e5-8b2132c81002",
+    id: "fd49c5dc-ebf3-46f6-90e5-8b2132c81003",
     name: "UGC Content Pipeline - Q2",
     objective: "Generate 200+ high-quality UGC assets for social ads, email campaigns, and product pages featuring real customers in our designs.",
     budget: 62000,
@@ -239,7 +252,7 @@ const CAMPAIGN_SEEDS: CampaignSeed[] = [
     updatedDaysAgo: 2
   },
   {
-    id: "fd49c5dc-ebf3-46f6-90e5-8b2132c81003",
+    id: "fd49c5dc-ebf3-46f6-90e5-8b2132c81004",
     name: "Fall 2026 Waitlist Campaign",
     objective: "Build pre-launch hype for Fall collection with 50K+ waitlist sign-ups from high-intent fashion enthusiasts.",
     budget: 135000,
@@ -252,7 +265,7 @@ const CAMPAIGN_SEEDS: CampaignSeed[] = [
     updatedDaysAgo: 1
   },
   {
-    id: "fd49c5dc-ebf3-46f6-90e5-8b2132c81004",
+    id: "fd49c5dc-ebf3-46f6-90e5-8b2132c81005",
     name: "Evergreen Brand Ambassadors",
     objective: "Establish long-term partnerships with 15-20 fashion creators for consistent monthly content and authentic brand advocacy.",
     budget: 88000,
@@ -265,7 +278,7 @@ const CAMPAIGN_SEEDS: CampaignSeed[] = [
     updatedDaysAgo: 0
   },
   {
-    id: "fd49c5dc-ebf3-46f6-90e5-8b2132c81005",
+    id: "fd49c5dc-ebf3-46f6-90e5-8b2132c81006",
     name: "Customer Loyalty Storytelling",
     objective: "Increase repeat purchase rate by 30% through authentic customer journey content featuring brand advocates.",
     budget: 45000,
@@ -278,7 +291,7 @@ const CAMPAIGN_SEEDS: CampaignSeed[] = [
     updatedDaysAgo: 5
   },
   {
-    id: "fd49c5dc-ebf3-46f6-90e5-8b2132c81006",
+    id: "fd49c5dc-ebf3-46f6-90e5-8b2132c81007",
     name: "Sustainable Fashion Movement",
     objective: "Position LUXE ATELIER as a leader in sustainable luxury fashion through eco-conscious creator partnerships.",
     budget: 72000,
@@ -432,53 +445,53 @@ type AutomationSeed = {
 const AUTOMATION_SEEDS: AutomationSeed[] = [
   {
     id: "99ec29a4-f4f5-428e-8bd9-f4c42a6b7001",
-    name: "Low ROAS Campaign Alert",
+    name: "Smart Budget Reallocation",
     trigger: { event: "campaign_metrics_refreshed", cadence: "hourly" },
-    conditions: { roasBelow: 1.8, spendAbove: 1500 },
-    actions: { type: "notify_slack", channel: "growth-war-room", include: ["campaign_owner", "finance"] },
+    conditions: { roasAbove: 4, minimumSpend: 8000 },
+    actions: { type: "increase_budget", percent: 20, approval: "owner_if_above_15000" },
     status: "active",
     last_run_at: isoHoursAgo(2),
-    createdDaysAgo: 75,
+    createdDaysAgo: 84,
     updatedDaysAgo: 1
   },
   {
     id: "99ec29a4-f4f5-428e-8bd9-f4c42a6b7002",
-    name: "Creator Follow-Up Sequence",
-    trigger: { event: "match_status_changed", to: "invited" },
-    conditions: { noReplyHours: 48 },
-    actions: { type: "send_template", template: "nudge_v2", channel: "email" },
+    name: "Creator Churn Prevention",
+    trigger: { event: "creator_performance_refreshed", cadence: "daily" },
+    conditions: { engagementBelow: 0.02, windowDays: 30 },
+    actions: { type: "send_reactivation_offer", channel: "email", incentive: "bonus_commission_5pct" },
     status: "active",
-    last_run_at: isoHoursAgo(10),
-    createdDaysAgo: 54,
-    updatedDaysAgo: 3
+    last_run_at: isoHoursAgo(9),
+    createdDaysAgo: 67,
+    updatedDaysAgo: 2
   },
   {
     id: "99ec29a4-f4f5-428e-8bd9-f4c42a6b7003",
-    name: "Weekly Profit Digest",
-    trigger: { event: "schedule", cron: "Mon 09:00" },
-    conditions: { includeCampaigns: "all" },
-    actions: { type: "email_report", recipients: ["owner", "finance"], format: "summary+anomalies" },
+    name: "Auto-Approve Payouts Under INR 40,000",
+    trigger: { event: "payout_created" },
+    conditions: { amountBelow: 500, creatorVerified: true, fraudScoreBelow: 0.12 },
+    actions: { type: "set_payout_status", status: "approved" },
     status: "active",
-    last_run_at: isoDaysAgo(5, 13),
-    createdDaysAgo: 102,
-    updatedDaysAgo: 5
+    last_run_at: isoHoursAgo(7),
+    createdDaysAgo: 50,
+    updatedDaysAgo: 0
   },
   {
     id: "99ec29a4-f4f5-428e-8bd9-f4c42a6b7004",
-    name: "Auto-Hold Suspicious Payouts",
-    trigger: { event: "payout_created" },
-    conditions: { creatorRiskScoreAbove: 0.3, amountAbove: 2500 },
-    actions: { type: "set_payout_status", status: "held" },
-    status: "paused",
-    last_run_at: isoDaysAgo(14, 12),
-    createdDaysAgo: 140,
-    updatedDaysAgo: 14
+    name: "ROAS Degradation Alert",
+    trigger: { event: "campaign_metrics_refreshed", cadence: "hourly" },
+    conditions: { roasBelow: 2, spendAbove: 6000 },
+    actions: { type: "notify_slack", channel: "growth-war-room", include: ["campaign_owner", "finance"] },
+    status: "active",
+    last_run_at: isoHoursAgo(4),
+    createdDaysAgo: 104,
+    updatedDaysAgo: 1
   },
   {
     id: "99ec29a4-f4f5-428e-8bd9-f4c42a6b7005",
-    name: "Inbox Handoff Escalation",
-    trigger: { event: "ai_reply_generated", channel: "support" },
-    conditions: { handoffRecommended: true },
+    name: "Inbox SLA Escalation",
+    trigger: { event: "inbox_thread_updated", channel: "support" },
+    conditions: { unresolvedHoursAbove: 4 },
     actions: { type: "create_task", queue: "support_lead", priority: "high" },
     status: "active",
     last_run_at: isoHoursAgo(3),
@@ -612,31 +625,36 @@ export function getDemoOrders(businessId: string): Order[] {
   const campaigns = getDemoCampaigns(businessId);
   const creators = getDemoCreators();
   const campaignCycle = campaigns.filter((campaign) => campaign.status !== "draft");
-  const totals = [149, 189, 209, 259, 99, 179, 239, 129, 299, 159, 219, 269];
+  const totals = [1487, 2290, 3847, 2760, 4340, 6100, 7290, 8700, 2980, 2420, 4500, 5150, 3450, 4280, 5890, 7120];
   const statuses: Order["status"][] = [
     "delivered",
     "delivered",
     "shipped",
+    "delivered",
     "placed",
+    "delivered",
     "returned",
     "cancelled",
     "delivered",
-    "shipped"
+    "shipped",
+    "delivered"
   ];
 
   const rows: Order[] = [];
 
-  for (let index = 0; index < 36; index += 1) {
+  for (let index = 0; index < 64; index += 1) {
     const campaign = campaignCycle[index % campaignCycle.length];
     const creator = creators[index % creators.length];
     const total = totals[index % totals.length];
     const status = statuses[index % statuses.length];
-    const marginBase = [0.42, 0.34, 0.38, 0.31][index % 4];
+    const marginBase = [0.59, 0.54, 0.51, 0.57][index % 4];
+    const daysAgo = 31 - Math.floor(index / 2);
+    const createdHour = index % 2 === 0 ? 17 : 20;
     const marginEstimate =
       status === "returned"
-        ? -Math.round(total * 0.4)
+        ? -Math.round(total * 0.45)
         : status === "cancelled"
-          ? -Math.round(total * 0.2)
+          ? -Math.round(total * 0.22)
           : Math.round(total * marginBase);
 
     rows.push({
@@ -649,8 +667,8 @@ export function getDemoOrders(businessId: string): Order[] {
       attributed_creator_id: status === "cancelled" ? null : creator.id,
       campaign_id: campaign.id,
       margin_estimate: marginEstimate,
-      created_at: isoDaysAgo(35 - index, 16),
-      updated_at: isoDaysAgo(35 - index, 18)
+      created_at: isoDaysAgo(daysAgo, createdHour),
+      updated_at: isoDaysAgo(daysAgo, createdHour + 1)
     });
   }
 
@@ -660,8 +678,8 @@ export function getDemoOrders(businessId: string): Order[] {
 export function getDemoPayouts(businessId: string): Payout[] {
   const creators = getDemoCreators();
   const campaigns = getDemoCampaigns(businessId);
-  const payoutAmounts = [1250, 980, 1560, 730, 2140, 890, 640, 1325, 1180, 1760];
-  const statuses: Payout["status"][] = ["pending", "approved", "paid", "held", "failed", "pending", "paid"];
+  const payoutAmounts = [4580, 3200, 5125, 730, 2140, 3890, 640, 6325, 1180, 2760];
+  const statuses: Payout["status"][] = ["pending", "approved", "paid", "held", "failed", "pending", "paid", "approved"];
 
   return creators.slice(0, 10).map((creator, index) => ({
     id: generatedUuid("218b32e8-7b74-4565-8d89-", index + 1),
@@ -773,28 +791,28 @@ export function getDemoTimeline(businessId: string): DemoTimelineItem[] {
   return [
     {
       id: "timeline-1",
-      title: "Spring Conversion Sprint crossed 2.8 ROAS",
-      detail: "Budget pacing remains healthy for the next 9 days.",
+      title: "Mumbai Festive Commerce Sprint crossed 3.8x ROAS",
+      detail: "City-focused surge lifted conversion and margin above weekly target.",
       module: "campaigns",
       ts: campaigns[0]?.updated_at ?? isoHoursAgo(6)
     },
     {
       id: "timeline-2",
-      title: "2 payouts are pending approval",
-      detail: `Largest pending amount is ${payouts.find((item) => item.status === "pending")?.amount ?? 0}.`,
+      title: "Finance queue flagged payout approvals",
+      detail: `Largest pending payout is ${new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(Number(payouts.find((item) => item.status === "pending")?.amount ?? 0))}.`,
       module: "finance",
       ts: payouts[0]?.updated_at ?? isoHoursAgo(8)
     },
     {
       id: "timeline-3",
-      title: "Inbox handoff requested on high-priority thread",
-      detail: "AI detected complaint sentiment and flagged support lead.",
+      title: "Inbox SLA alert triggered for VIP thread",
+      detail: "AI sentiment monitor requested specialist handoff before breach.",
       module: "inbox",
       ts: threads[0]?.updated_at ?? isoHoursAgo(10)
     },
     {
       id: "timeline-4",
-      title: "Low ROAS alert automation executed",
+      title: "Smart budget automation executed",
       detail: automations[0]?.name ?? "Automation executed successfully.",
       module: "automations",
       ts: automations[0]?.last_run_at ?? isoHoursAgo(12)
@@ -807,14 +825,14 @@ export function getDemoBrandAssets(): DemoBrandAsset[] {
     {
       id: "brand-asset-01",
       type: "logo",
-      name: "Primary Lockup (SVG)",
+      name: "Primary Logo - Full Color (SVG)",
       updated_at: isoDaysAgo(3, 17),
       status: "approved"
     },
     {
       id: "brand-asset-02",
       type: "palette",
-      name: "Conversion Palette v4",
+      name: "Ocean + Magenta Palette",
       updated_at: isoDaysAgo(5, 16),
       status: "approved"
     },
@@ -828,7 +846,14 @@ export function getDemoBrandAssets(): DemoBrandAsset[] {
     {
       id: "brand-asset-04",
       type: "template",
-      name: "UGC Brief Template",
+      name: "Instagram Story Template Kit",
+      updated_at: isoDaysAgo(2, 15),
+      status: "approved"
+    },
+    {
+      id: "brand-asset-05",
+      type: "template",
+      name: "Creator Brief Template (PDF)",
       updated_at: isoDaysAgo(2, 15),
       status: "approved"
     }
@@ -839,38 +864,38 @@ export function getDemoAgencyClients(): DemoAgencyClient[] {
   return [
     {
       id: "client-101",
-      name: "Northline Naturals",
-      vertical: "Wellness",
-      mrr: 12400,
+      name: "Mumbai LuxeWear",
+      vertical: "Fashion",
+      mrr: 8500,
       health: "strong",
-      campaignsLive: 4,
+      campaignsLive: 5,
       lastSyncAt: isoHoursAgo(3)
     },
     {
       id: "client-102",
-      name: "Harbor Home",
-      vertical: "Home Goods",
-      mrr: 9800,
+      name: "Delhi StreetStyle Brands",
+      vertical: "Apparel",
+      mrr: 3200,
       health: "watch",
-      campaignsLive: 3,
+      campaignsLive: 2,
       lastSyncAt: isoHoursAgo(9)
     },
     {
       id: "client-103",
-      name: "Atlas Fuel",
-      vertical: "Sports Nutrition",
-      mrr: 16700,
+      name: "EcoFashion Bengaluru",
+      vertical: "Sustainable Fashion",
+      mrr: 12000,
       health: "strong",
-      campaignsLive: 5,
+      campaignsLive: 8,
       lastSyncAt: isoHoursAgo(2)
     },
     {
       id: "client-104",
-      name: "Kite & Oak",
+      name: "Pune Monarch Retail",
       vertical: "Fashion",
-      mrr: 7200,
+      mrr: 6400,
       health: "risk",
-      campaignsLive: 2,
+      campaignsLive: 3,
       lastSyncAt: isoHoursAgo(18)
     }
   ];

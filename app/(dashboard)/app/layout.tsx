@@ -8,11 +8,11 @@ export default async function DashboardLayout({ children }: { children: ReactNod
   const context = await requireBusinessContextForPage();
 
   return (
-    <div className="min-h-screen md:grid md:grid-cols-[17rem_1fr]">
+    <div className="min-h-screen w-full overflow-x-clip">
       <Sidebar />
-      <div className="relative flex min-h-screen flex-col">
+      <div className="relative flex min-h-screen min-w-0 flex-col md:ml-[17rem]">
         <Topbar businessId={context.businessId} />
-        <main className="flex-1 p-4 pb-16 md:p-7 md:pb-16">{children}</main>
+        <main className="min-w-0 flex-1 overflow-x-hidden p-4 pb-16 md:p-7 md:pb-16">{children}</main>
         <AICommandBar />
       </div>
     </div>

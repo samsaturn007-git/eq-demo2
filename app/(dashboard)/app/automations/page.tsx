@@ -4,7 +4,7 @@ import { NewAutomationComposer } from "@/components/automations/NewAutomationCom
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/card";
 import { Table } from "@/components/ui/Table";
-import { formatDateTime, formatNumber } from "@/lib/formatting";
+import { formatDateTime } from "@/lib/formatting";
 import { apiGet } from "@/lib/server-api";
 import type { Automation, AutomationRun } from "@/lib/types";
 
@@ -49,11 +49,11 @@ export default async function AutomationsPage() {
       </div>
 
       <div className="grid gap-4 md:grid-cols-3 xl:grid-cols-6">
-        <InsightCard title="Total" value={formatNumber(automations.length)} hint={automationResult.error ? `Fallback: ${automationResult.error}` : "Live API data"} />
-        <InsightCard title="Active" value={String(activeCount)} hint="Running automation rules" />
-        <InsightCard title="Paused" value={String(pausedCount)} hint="Available to reactivate" />
-        <InsightCard title="Runs (30d)" value={String(runs.length)} hint="Execution volume" />
-        <InsightCard title="Success Rate" value={`${runs.length > 0 ? Math.round((successCount / runs.length) * 100) : 0}%`} hint="Successful executions" />
+        <InsightCard title="Total" valueNumber={automations.length} valueFormat="number" hint={automationResult.error ? `Fallback: ${automationResult.error}` : "Live API data"} />
+        <InsightCard title="Active" valueNumber={activeCount} valueFormat="number" hint="Running automation rules" />
+        <InsightCard title="Paused" valueNumber={pausedCount} valueFormat="number" hint="Available to reactivate" />
+        <InsightCard title="Runs (30d)" valueNumber={runs.length} valueFormat="number" hint="Execution volume" />
+        <InsightCard title="Success Rate" valueNumber={runs.length > 0 ? successCount / runs.length : 0} valueFormat="percent" hint="Successful executions" />
         <InsightCard title="Avg Response" value={`${avgResponse.toFixed(0)}ms`} hint="Workflow latency" />
       </div>
 

@@ -1,12 +1,14 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Image from "next/image";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { DateRangePicker } from "@/components/ui/DateRangePicker";
 import type { DemoAgencyClient } from "@/lib/demo-data";
 import { formatCurrency, formatDateTime } from "@/lib/formatting";
+import { getBrandLogoUrl } from "@/lib/visual-assets";
 
 type ClientDetailWorkspaceProps = {
   client: DemoAgencyClient;
@@ -33,7 +35,19 @@ export function ClientDetailWorkspace({ client }: ClientDetailWorkspaceProps) {
       <Card className="grid gap-3 md:grid-cols-3">
         <div>
           <p className="text-[11px] uppercase tracking-wider text-slate-400">Client</p>
-          <p className="text-lg font-semibold text-ink dark:text-slate-100">{client.name}</p>
+          <div className="mt-1 flex items-center gap-2">
+            <div className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-md border border-slate-200 bg-white dark:border-white/10 dark:bg-white/5">
+              <Image
+                src={getBrandLogoUrl(client.name)}
+                alt={`${client.name} logo`}
+                width={32}
+                height={32}
+                sizes="32px"
+                className="h-full w-full object-contain"
+              />
+            </div>
+            <p className="text-lg font-semibold text-ink dark:text-slate-100">{client.name}</p>
+          </div>
           <p className="text-xs text-slate-500">{client.vertical}</p>
         </div>
         <div>

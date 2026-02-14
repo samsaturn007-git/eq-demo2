@@ -1,6 +1,9 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Image from "next/image";
+import { DualBarTimelineChart } from "@/components/analytics/ChartPrimitives";
+import { Avatar } from "@/components/ui/Avatar";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -9,6 +12,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { Tabs } from "@/components/ui/Tabs";
 import { formatCompactNumber, formatCurrency, formatDate, formatPercent } from "@/lib/formatting";
 import type { Campaign, CampaignMatch, CampaignStatus, Order } from "@/lib/types";
+import { getCampaignImage } from "@/lib/visual-assets";
 
 type CampaignDetailWorkspaceProps = {
   campaign: Campaign;
@@ -51,8 +55,6 @@ export function CampaignDetailWorkspace({ campaign, matches, orders }: CampaignD
     return points;
   }, [attributedSpend, campaign.budget]);
 
-  const maxPacing = Math.max(...pacingData.map((point) => Math.max(point.actual, point.pace)), 1);
-
   async function changeStatus(nextStatus: CampaignStatus) {
     setStatus(nextStatus);
     setMessage(null);
@@ -76,6 +78,14 @@ export function CampaignDetailWorkspace({ campaign, matches, orders }: CampaignD
   return (
     <div className="space-y-4">
       <Card className="space-y-3">
+        <Image
+          src={getCampaignImage(campaign.name ?? campaign.id, 0)}
+          alt={`${campaign.name ?? "Campaign"} cover`}
+          width={1200}
+          height={720}
+          sizes="100vw"
+          className="h-40 w-full rounded-xl object-cover"
+        />
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant={status === "live" ? "success" : status === "paused" ? "warning" : "neutral"}>{status}</Badge>
@@ -150,7 +160,12 @@ export function CampaignDetailWorkspace({ campaign, matches, orders }: CampaignD
               <tbody>
                 {matches.map((match) => (
                   <tr key={match.id} className="border-t border-slate-100/70 dark:border-white/5">
-                    <td className="px-4 py-3 font-medium text-slate-700 dark:text-slate-200">{match.creator?.handle ?? match.creator_id}</td>
+                    <td className="px-4 py-3 font-medium text-slate-700 dark:text-slate-200">
+                      <div className="flex items-center gap-2">
+                        <Avatar label={match.creator?.handle ?? match.creator_id} size="sm" accent={Boolean(match.creator?.verified)} />
+                        <span>{match.creator?.handle ?? match.creator_id}</span>
+                      </div>
+                    </td>
                     <td className="px-4 py-3"><Badge variant="neutral">{match.creator?.platform ?? "-"}</Badge></td>
                     <td className="px-4 py-3">{formatCompactNumber(match.creator?.followers ?? 0)}</td>
                     <td className="px-4 py-3">{formatPercent(match.fit_score ?? 0, 0)}</td>
@@ -178,7 +193,14 @@ export function CampaignDetailWorkspace({ campaign, matches, orders }: CampaignD
                   <Badge variant={index % 3 === 0 ? "warning" : "success"}>{index % 3 === 0 ? "Review" : "Approved"}</Badge>
                 </div>
                 <p className="text-xs text-slate-500">Creator {match.creator?.handle ?? "Unknown"}</p>
-                <div className="h-28 rounded-lg bg-gradient-to-br from-slate-100 to-slate-50 dark:from-white/5 dark:to-white/[0.02]" />
+                <Image
+                  src={getCampaignImage(`${campaign.id}-${match.id}`, index + 1)}
+                  alt={`Campaign asset ${index + 1}`}
+                  width={1200}
+                  height={720}
+                  sizes="(max-width: 768px) 100vw, 50vw"
+                  className="h-28 w-full rounded-lg object-cover"
+                />
                 <p className="text-xs text-slate-500">Performance prediction: {Number(match.predicted_roi ?? 0).toFixed(1)}x ROI</p>
               </Card>
             ))
@@ -195,22 +217,17 @@ export function CampaignDetailWorkspace({ campaign, matches, orders }: CampaignD
             </Badge>
           </div>
 
-          <div className="grid grid-cols-8 gap-2">
-            {pacingData.map((point) => {
-              const actualHeight = Math.max((point.actual / maxPacing) * 100, 6);
-              const paceHeight = Math.max((point.pace / maxPacing) * 100, 6);
-              const overPace = point.actual > point.pace;
-
-              return (
-                <div key={point.label} className="space-y-1 text-center">
-                  <div className="relative mx-auto h-28 w-6">
-                    <div className="absolute bottom-0 left-0 right-0 rounded-sm bg-slate-200/80 dark:bg-white/10" style={{ height: `${paceHeight}%` }} />
-                    <div className={`absolute bottom-0 left-1/2 w-3 -translate-x-1/2 rounded-sm ${overPace ? "bg-amber-500" : "bg-emerald-500"}`} style={{ height: `${actualHeight}%` }} />
-                  </div>
-                  <p className="text-[10px] text-slate-400">{point.label}</p>
-                </div>
-              );
-            })}
+          <div className="rounded-xl border border-slate-100/90 bg-white/65 p-2 dark:border-white/10 dark:bg-white/[0.02]">
+            <p className="mb-2 text-xs text-slate-500">Gray bars show planned pacing, colored bars show actual spend run-rate.</p>
+            <DualBarTimelineChart
+              points={pacingData.map((point) => ({
+                label: point.label,
+                target: point.pace,
+                actual: point.actual,
+                tone: point.actual > point.pace ? "warning" : "success"
+              }))}
+              valueFormatter={formatCurrency}
+            />
           </div>
 
           <div className="grid gap-2 md:grid-cols-3">

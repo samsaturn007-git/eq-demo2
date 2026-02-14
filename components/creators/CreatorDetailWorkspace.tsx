@@ -2,6 +2,8 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
+import { Avatar } from "@/components/ui/Avatar";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -10,6 +12,7 @@ import { SlideOver } from "@/components/ui/SlideOver";
 import { Tabs } from "@/components/ui/Tabs";
 import { formatCurrency, formatPercent } from "@/lib/formatting";
 import type { Campaign, Creator, Order } from "@/lib/types";
+import { getAvatarImageUrl, getCreatorPortfolioImage } from "@/lib/visual-assets";
 
 type CreatorDetailWorkspaceProps = {
   creator: Creator;
@@ -81,6 +84,29 @@ export function CreatorDetailWorkspace({ creator, campaigns, orders }: CreatorDe
 
       {tab === "profile" ? (
         <Card className="space-y-3">
+          <div className="overflow-hidden rounded-xl border border-slate-100 dark:border-white/10">
+            <Image
+              src={getCreatorPortfolioImage(creator.handle ?? creator.id, 0)}
+              alt={`${creator.handle ?? "Creator"} portfolio cover`}
+              width={1200}
+              height={900}
+              sizes="100vw"
+              className="h-40 w-full object-cover"
+            />
+            <div className="flex items-center gap-3 border-t border-slate-100 bg-white/90 p-3 dark:border-white/10 dark:bg-white/[0.02]">
+              <Avatar
+                label={creator.handle ?? creator.id}
+                size="lg"
+                accent={creator.verified}
+                src={getAvatarImageUrl(creator.handle ?? creator.id)}
+              />
+              <div>
+                <p className="text-sm font-semibold text-ink dark:text-slate-100">{creator.handle ?? "Unnamed creator"}</p>
+                <p className="text-xs text-slate-500">{creator.platform ?? "Unknown platform"} • {creator.location ?? "Unknown location"}</p>
+              </div>
+            </div>
+          </div>
+
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant={creator.verified ? "success" : "warning"}>{creator.verified ? "Verified" : "Needs Review"}</Badge>
             <Badge variant="neutral">{creator.platform ?? "-"}</Badge>
@@ -150,7 +176,14 @@ export function CreatorDetailWorkspace({ creator, campaigns, orders }: CreatorDe
         <div className="grid gap-3 md:grid-cols-2">
           {Array.from({ length: 4 }).map((_, index) => (
             <Card key={index} className="space-y-2">
-              <div className="h-32 rounded-lg bg-gradient-to-br from-slate-100 to-slate-50 dark:from-white/5 dark:to-white/[0.02]" />
+              <Image
+                src={getCreatorPortfolioImage(creator.handle ?? creator.id, index + 1)}
+                alt={`Portfolio asset ${index + 1}`}
+                width={1200}
+                height={900}
+                sizes="(max-width: 768px) 100vw, 50vw"
+                className="h-32 w-full rounded-lg object-cover"
+              />
               <div className="flex items-center justify-between">
                 <p className="text-sm font-medium text-ink dark:text-slate-100">Portfolio Asset #{index + 1}</p>
                 <Badge variant={index % 2 === 0 ? "success" : "warning"}>{index % 2 === 0 ? "Approved" : "Revision"}</Badge>

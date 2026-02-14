@@ -20,10 +20,10 @@ export default function BrandPage() {
       </div>
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-        <InsightCard title="Total Assets" value={String(assets.length)} hint="Logos, palettes, templates, and voice packs." />
-        <InsightCard title="Approved" value={String(approvedCount)} hint="Ready for creator-facing briefs." />
-        <InsightCard title="Drafting" value={String(assets.length - approvedCount)} hint="Pending creative review." />
-        <InsightCard title="Asset Types" value={String(Object.keys(assetsByType).length)} hint={Object.entries(assetsByType).map(([key, value]) => `${value} ${key}`).join(", ")} />
+        <InsightCard title="Total Assets" valueNumber={assets.length} valueFormat="number" hint="Logos, palettes, templates, and voice packs." />
+        <InsightCard title="Approved" valueNumber={approvedCount} valueFormat="number" hint="Ready for creator-facing briefs." />
+        <InsightCard title="Drafting" valueNumber={assets.length - approvedCount} valueFormat="number" hint="Pending creative review." />
+        <InsightCard title="Asset Types" valueNumber={Object.keys(assetsByType).length} valueFormat="number" hint={Object.entries(assetsByType).map(([key, value]) => `${value} ${key}`).join(", ")} />
       </div>
 
       <BrandWorkspace initialAssets={assets} />

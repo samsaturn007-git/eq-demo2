@@ -1,19 +1,23 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Image from "next/image";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Modal } from "@/components/ui/Modal";
 import { SlideOver } from "@/components/ui/SlideOver";
+import { useToast } from "@/components/ui/ToastProvider";
 import { formatDateTime } from "@/lib/formatting";
 import type { DemoBrandAsset } from "@/lib/demo-data";
+import { getBrandAssetImage } from "@/lib/visual-assets";
 
 type BrandWorkspaceProps = {
   initialAssets: DemoBrandAsset[];
 };
 
 export function BrandWorkspace({ initialAssets }: BrandWorkspaceProps) {
+  const { notify } = useToast();
   const [assets, setAssets] = useState(initialAssets);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [uploadOpen, setUploadOpen] = useState(false);
@@ -26,6 +30,11 @@ export function BrandWorkspace({ initialAssets }: BrandWorkspaceProps) {
 
   function mockUpload() {
     if (!uploadName.trim()) {
+      notify({
+        tone: "warning",
+        title: "Asset name required",
+        description: "Enter a name before uploading."
+      });
       return;
     }
 
@@ -43,12 +52,22 @@ export function BrandWorkspace({ initialAssets }: BrandWorkspaceProps) {
     setUploadName("");
     setUploadType("template");
     setUploadOpen(false);
+    notify({
+      tone: "success",
+      title: "Asset uploaded",
+      description: "New draft asset added to the brand library."
+    });
   }
 
   function generateShareLink() {
     const token = Math.random().toString(36).slice(2, 10);
     const expires = new Date(Date.now() + 1000 * 60 * 60 * 24 * 3).toLocaleDateString();
     setShareLink(`https://equator.app/brand/share/${token} (expires ${expires})`);
+    notify({
+      tone: "info",
+      title: "Share link generated",
+      description: "Creator portal link copied to dashboard context."
+    });
   }
 
   function generateStyleGuide() {
@@ -61,6 +80,11 @@ export function BrandWorkspace({ initialAssets }: BrandWorkspaceProps) {
     ].join("\n");
 
     setStyleGuide(guide);
+    notify({
+      tone: "success",
+      title: "Style guide generated",
+      description: "AI guardrails are ready for review."
+    });
   }
 
   return (
@@ -93,7 +117,14 @@ export function BrandWorkspace({ initialAssets }: BrandWorkspaceProps) {
             onClick={() => setActiveId(asset.id)}
             className="eq-surface rounded-xl p-3 text-left transition hover:border-magenta/20 hover:bg-magenta/5"
           >
-            <div className="mb-2 h-28 rounded-lg bg-gradient-to-br from-slate-100 to-slate-50 dark:from-white/5 dark:to-white/[0.02]" />
+            <Image
+              src={getBrandAssetImage(asset.type, `${asset.name}-${asset.id}`)}
+              alt={`${asset.name} preview`}
+              width={900}
+              height={520}
+              sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 25vw"
+              className={`mb-2 h-28 w-full rounded-lg ${asset.type === "logo" ? "bg-white p-2 object-contain dark:bg-white/[0.05]" : "object-cover"}`}
+            />
             <div className="flex items-center justify-between gap-2">
               <p className="text-sm font-semibold text-ink dark:text-slate-100">{asset.name}</p>
               <Badge variant={asset.status === "approved" ? "success" : "warning"}>{asset.status}</Badge>
@@ -111,7 +142,14 @@ export function BrandWorkspace({ initialAssets }: BrandWorkspaceProps) {
       >
         {activeAsset ? (
           <div className="space-y-3">
-            <div className="h-52 rounded-lg bg-gradient-to-br from-slate-100 to-slate-50 dark:from-white/5 dark:to-white/[0.02]" />
+            <Image
+              src={getBrandAssetImage(activeAsset.type, `${activeAsset.name}-${activeAsset.id}-detail`)}
+              alt={`${activeAsset.name} detail preview`}
+              width={900}
+              height={520}
+              sizes="(max-width: 768px) 100vw, 50vw"
+              className={`h-52 w-full rounded-lg ${activeAsset.type === "logo" ? "bg-white p-3 object-contain dark:bg-white/[0.05]" : "object-cover"}`}
+            />
             <div className="rounded-lg border border-slate-100 p-3 dark:border-white/10">
               <p className="text-xs text-slate-400">Type</p>
               <p className="text-sm text-slate-700 dark:text-slate-200">{activeAsset.type}</p>

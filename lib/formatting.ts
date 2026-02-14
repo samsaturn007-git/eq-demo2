@@ -1,9 +1,9 @@
-export function formatCurrency(value: number | null | undefined, currency = "USD") {
+export function formatCurrency(value: number | null | undefined, currency = "INR") {
   if (typeof value !== "number" || Number.isNaN(value)) {
     return "-";
   }
 
-  return new Intl.NumberFormat("en-US", {
+  return new Intl.NumberFormat("en-IN", {
     style: "currency",
     currency,
     maximumFractionDigits: 0
@@ -23,7 +23,7 @@ export function formatCompactNumber(value: number | null | undefined) {
     return "-";
   }
 
-  return new Intl.NumberFormat("en-US", {
+  return new Intl.NumberFormat("en-IN", {
     notation: "compact",
     compactDisplay: "short",
     maximumFractionDigits: 1
@@ -35,7 +35,7 @@ export function formatNumber(value: number | null | undefined) {
     return "-";
   }
 
-  return new Intl.NumberFormat("en-US").format(value);
+  return new Intl.NumberFormat("en-IN").format(value);
 }
 
 export function formatDate(value: string | null | undefined) {
@@ -43,7 +43,7 @@ export function formatDate(value: string | null | undefined) {
     return "-";
   }
 
-  return new Intl.DateTimeFormat("en-US", {
+  return new Intl.DateTimeFormat("en-IN", {
     month: "short",
     day: "numeric",
     year: "numeric"
@@ -55,11 +55,10 @@ export function formatDateTime(value: string | null | undefined) {
     return "-";
   }
 
-  return new Intl.DateTimeFormat("en-US", {
+  return new Intl.DateTimeFormat("en-IN", {
     month: "short",
     day: "numeric",
     hour: "numeric",
     minute: "2-digit"
   }).format(new Date(value));
 }
-

@@ -2,12 +2,15 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/ui/Modal";
 import { Stepper } from "@/components/ui/Stepper";
+import { useToast } from "@/components/ui/ToastProvider";
 import type { DemoAgencyClient } from "@/lib/demo-data";
 import { formatCurrency, formatDateTime } from "@/lib/formatting";
+import { getBrandLogoUrl } from "@/lib/visual-assets";
 
 type AgencyPortfolioProps = {
   clients: DemoAgencyClient[];
@@ -19,6 +22,7 @@ function trendIndicator(index: number) {
 }
 
 export function AgencyPortfolio({ clients }: AgencyPortfolioProps) {
+  const { notify } = useToast();
   const [onboardingOpen, setOnboardingOpen] = useState(false);
   const [step, setStep] = useState(0);
 
@@ -32,11 +36,26 @@ export function AgencyPortfolio({ clients }: AgencyPortfolioProps) {
         {clients.map((client, index) => {
           const trend = trendIndicator(index);
           return (
-            <Link key={client.id} href={`/app/agency/${client.id}`} className="eq-surface rounded-xl p-4 transition hover:border-magenta/20 hover:bg-magenta/5">
+            <Link key={client.id} href={`/app/agency/${client.id}`} className={`eq-surface rounded-xl p-4 transition hover:border-magenta/20 hover:bg-magenta/5 ${client.mrr >= 10000 ? "border-magenta/25" : ""}`}>
               <div className="flex items-start justify-between gap-2">
-                <p className="text-sm font-semibold text-ink dark:text-slate-100">{client.name}</p>
+                <div className="flex items-center gap-2">
+                  <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-md border border-slate-200 bg-white dark:border-white/10 dark:bg-white/5">
+                    <Image
+                      src={getBrandLogoUrl(client.name)}
+                      alt={`${client.name} logo`}
+                      width={36}
+                      height={36}
+                      sizes="36px"
+                      className="h-full w-full object-contain"
+                    />
+                  </div>
+                  <p className="text-sm font-semibold text-ink dark:text-slate-100">{client.name}</p>
+                </div>
                 <Badge variant={client.health === "strong" ? "success" : client.health === "watch" ? "warning" : "danger"}>
-                  {client.health}
+                  <span className="inline-flex items-center gap-1.5 capitalize">
+                    {client.health === "risk" ? <span className="eq-status-dot bg-rose-500" /> : null}
+                    <span>{client.health}</span>
+                  </span>
                 </Badge>
               </div>
               <p className="mt-1 text-xs text-slate-500">{client.vertical}</p>
@@ -71,7 +90,19 @@ export function AgencyPortfolio({ clients }: AgencyPortfolioProps) {
             {step < 2 ? (
               <Button onClick={() => setStep((prev) => Math.min(prev + 1, 2))}>Continue</Button>
             ) : (
-              <Button onClick={() => setOnboardingOpen(false)}>Finish Setup</Button>
+              <Button
+                onClick={() => {
+                  setOnboardingOpen(false);
+                  setStep(0);
+                  notify({
+                    tone: "success",
+                    title: "Client onboarding completed",
+                    description: "Workspace and baseline metrics initialized."
+                  });
+                }}
+              >
+                Finish Setup
+              </Button>
             )}
           </div>
         }

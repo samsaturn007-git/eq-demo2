@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Manrope, Sora } from "next/font/google";
 import type { ReactNode } from "react";
 import { ThemeScript } from "@/components/theme/ThemeScript";
+import { ToastProvider } from "@/components/ui/ToastProvider";
 import "./globals.css";
 
 const displayFont = Sora({
@@ -24,9 +25,9 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className="light" suppressHydrationWarning>
-      <body className={`${displayFont.variable} ${bodyFont.variable} min-h-screen antialiased`}>
+      <body className={`${displayFont.variable} ${bodyFont.variable} min-h-screen overflow-x-hidden antialiased`}>
         <ThemeScript />
-        {children}
+        <ToastProvider>{children}</ToastProvider>
       </body>
     </html>
   );

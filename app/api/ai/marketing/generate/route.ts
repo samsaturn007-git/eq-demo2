@@ -36,22 +36,22 @@ export async function POST(request: Request) {
 function generateSocialPost(platform: string, tone: string, context: string) {
   const instagramPosts = [
     {
-      caption: `Timeless elegance meets modern sustainability ✨\n\nIntroducing our Spring 2026 collection - where every piece tells a story of conscious craftsmanship. Each design is created to transcend trends and become a cherished part of your wardrobe for years to come.\n\n${context || 'Discover the collection'} - Link in bio.\n\n#LUXEATELIER #SustainableLuxury #TimelessFashion #SlowFashion #ConsciousStyle`,
+      caption: `Timeless elegance meets modern sustainability.\n\nIntroducing our Spring 2026 collection - where every piece tells a story of conscious craftsmanship. Each design is created to transcend trends and become a cherished part of your wardrobe for years to come.\n\n${context || 'Discover the collection'} - Link in bio.\n\n#LUXEATELIER #SustainableLuxury #TimelessFashion #SlowFashion #ConsciousStyle`,
       hashtags: ["#LUXEATELIER", "#SustainableLuxury", "#TimelessFashion", "#SlowFashion", "#ConsciousStyle"],
       callToAction: "Shop Now - Link in Bio",
-      bestTime: "Tuesday or Thursday, 11 AM - 1 PM EST"
+      bestTime: "Tuesday or Thursday, 6 PM - 8 PM IST"
     },
     {
-      caption: `Less trends. More timeless pieces. 🤍\n\nOur philosophy? Invest in quality over quantity. Each LUXE ATELIER piece is designed to be styled a hundred different ways, across countless seasons.\n\nSwipe to see how @${platform === 'instagram' ? 'elevatestyle.maya' : 'chicstreet.sophie'} styles our signature pieces.\n\n#QualityOverQuantity #CapsuleWardrobe #MinimalistFashion #InvestmentPieces`,
+      caption: `Less trends. More timeless pieces.\n\nOur philosophy? Invest in quality over quantity. Each LUXE ATELIER piece is designed to be styled a hundred different ways, across countless seasons.\n\nSwipe to see how @${platform === 'instagram' ? 'elevatestyle.maya' : 'chicstreet.sophie'} styles our signature pieces.\n\n#QualityOverQuantity #CapsuleWardrobe #MinimalistFashion #InvestmentPieces`,
       hashtags: ["#QualityOverQuantity", "#CapsuleWardrobe", "#MinimalistFashion", "#InvestmentPieces"],
       callToAction: "Discover your timeless staples",
-      bestTime: "Wednesday, 7-9 PM EST"
+      bestTime: "Wednesday, 7-9 PM IST"
     },
     {
-      caption: `Behind every LUXE ATELIER piece is a commitment to our planet 🌿\n\n✓ Ethically sourced materials\n✓ Carbon-neutral shipping\n✓ Fair labor practices\n✓ Designed for longevity\n\nBecause true luxury shouldn't cost the earth.\n\n${context || 'Learn our story'} →\n\n#SustainableFashion #EthicalFashion #EcoLuxury #ConsciousFashion`,
+      caption: `Behind every LUXE ATELIER piece is a commitment to our planet.\n\n- Ethically sourced materials\n- Carbon-neutral shipping\n- Fair labor practices\n- Designed for longevity\n\nBecause true luxury should not cost the earth.\n\n${context || 'Learn our story'} ->\n\n#SustainableFashion #EthicalFashion #EcoLuxury #ConsciousFashion`,
       hashtags: ["#SustainableFashion", "#EthicalFashion", "#EcoLuxury", "#ConsciousFashion"],
       callToAction: "Read Our Sustainability Report",
-      bestTime: "Monday or Friday, 10 AM - 12 PM EST"
+      bestTime: "Monday or Friday, 11 AM - 1 PM IST"
     }
   ];
 
@@ -63,7 +63,7 @@ function generateSocialPost(platform: string, tone: string, context: string) {
       music: "Elegant instrumental trending audio"
     },
     {
-      caption: `Fast fashion vs. Investment pieces 💰\n\nI spent $500 on:\n❌ 20 trendy pieces (worn 2x each)\n✅ 3 LUXE ATELIER staples (styled 100+ ways)\n\nGuess which wardrobe lasted 3 years?\n\n#SustainableFashion #InvestmentPieces #FashionHaul #SlowFashion`,
+      caption: `Fast fashion vs. investment pieces\n\nI spent INR 40,000 on:\n- 20 trendy pieces (worn 2x each)\n- 3 LUXE ATELIER staples (styled 100+ ways)\n\nGuess which wardrobe lasted 3 years?\n\n#SustainableFashion #InvestmentPieces #FashionHaul #SlowFashion`,
       hooks: ["Watch this before you shop", "I wish I knew this sooner"],
       trends: "#FashionHacksTikTok #SustainableStyle",
       music: "Trending comparison audio"
@@ -75,7 +75,7 @@ function generateSocialPost(platform: string, tone: string, context: string) {
 
 function generateEmail(tone: string, context: string) {
   const subjects = [
-    "Your Spring wardrobe refresh starts here ✨",
+    "Your Spring wardrobe refresh starts here",
     "Meet the pieces you'll wear for years to come",
     "Exclusive preview: Spring 2026 Collection",
     "The investment pieces worth every penny",
@@ -98,7 +98,7 @@ function generateEmail(tone: string, context: string) {
     },
     {
       opening: "Hello [First Name],\n\nWe believe in fashion that tells a story - your story.",
-      body: `That's why every LUXE ATELIER piece is created with intention:\n\n✓ Quality craftsmanship over mass production\n✓ Timeless design over fleeting trends\n✓ Sustainable practices over fast fashion\n✓ Your unique style over cookie-cutter looks\n\n${context || 'Discover pieces that reflect who you are.'}`,
+      body: `That's why every LUXE ATELIER piece is created with intention:\n\n- Quality craftsmanship over mass production\n- Timeless design over fleeting trends\n- Sustainable practices over fast fashion\n- Your unique style over cookie-cutter looks\n\n${context || 'Discover pieces that reflect who you are.'}`,
       cta: "Find Your Signature Style",
       closing: "Warmly,\nLUXE ATELIER"
     }

@@ -49,7 +49,7 @@ export function FilterBar({
           value={search}
           onChange={(event) => onSearchChange(event.target.value)}
           placeholder={searchPlaceholder}
-          className="min-w-[220px] flex-1"
+          className="min-w-0 flex-1 sm:min-w-[220px]"
         />
 
         {sortOptions && sort && onSortChange ? (

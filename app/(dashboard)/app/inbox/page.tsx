@@ -1,6 +1,5 @@
 import { InsightCard } from "@/components/ai/InsightCard";
 import { InboxWorkspace } from "@/components/inbox/InboxWorkspace";
-import { formatNumber } from "@/lib/formatting";
 import { apiGet } from "@/lib/server-api";
 import type { CannedResponse, TeamMember, Thread } from "@/lib/types";
 
@@ -28,10 +27,10 @@ export default async function InboxPage() {
       </div>
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-        <InsightCard title="Total Threads" value={formatNumber(threads.length)} hint={threadResult.error ? `Fallback: ${threadResult.error}` : "Live inbox feed"} />
-        <InsightCard title="Open" value={formatNumber(openCount)} hint="Active customer conversations" />
-        <InsightCard title="Handoff Needed" value={formatNumber(handoffCount)} hint="Escalate to specialist queue" />
-        <InsightCard title="Resolved" value={formatNumber(closedCount)} hint="Threads closed this cycle" />
+        <InsightCard title="Total Threads" valueNumber={threads.length} valueFormat="number" hint={threadResult.error ? `Fallback: ${threadResult.error}` : "Live inbox feed"} />
+        <InsightCard title="Open" valueNumber={openCount} valueFormat="number" hint="Active customer conversations" />
+        <InsightCard title="Handoff Needed" valueNumber={handoffCount} valueFormat="number" hint="Escalate to specialist queue" />
+        <InsightCard title="Resolved" valueNumber={closedCount} valueFormat="number" hint="Threads closed this cycle" />
       </div>
 
       <InboxWorkspace threads={threads} cannedResponses={cannedResponses} teamMembers={teamMembers} />

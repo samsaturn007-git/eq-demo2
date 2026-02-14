@@ -81,8 +81,8 @@ export const FASHION_CAMPAIGN_SEEDS = [
   },
   {
     id: "fd49c5dc-ebf3-46f6-90e5-8b2132c81007",
-    name: "Valentine's Day Romance Collection",
-    objective: "Drive $450K in revenue during Valentine's season with romantic styling content.",
+    name: "Mumbai Festive Romance Collection",
+    objective: "Drive INR 3.7Cr in revenue during festive season with creator-led styling content.",
     budget: 58000,
     commission_rate: 0.19,
     status: "completed" as const,
@@ -103,14 +103,14 @@ export const MARKETING_MATERIAL_TEMPLATES = {
         name: "New Collection Announcement",
         tone: "Elegant & Aspirational",
         structure: "Hook + Story + CTA",
-        example: "Discover timeless elegance ✨\n\nOur Spring 2026 collection is here, featuring sustainable luxury pieces that transcend trends. Each design tells a story of craftsmanship and conscious fashion.\n\nShop the collection now. Link in bio."
+        example: "Discover timeless elegance.\n\nOur Spring 2026 collection is here, featuring sustainable luxury pieces that transcend trends. Each design tells a story of craftsmanship and conscious fashion.\n\nShop the collection now. Link in bio."
       },
       {
         id: "template-ig-2",
         name: "Styling Tips Carousel",
         tone: "Educational & Friendly",
         structure: "Problem + Solution + Examples",
-        example: "5 ways to style one dress 👗\n\nSwipe to see how our signature midi dress transforms from office to evening.\n\n1️⃣ Corporate chic with blazer\n2️⃣ Casual weekend with denim jacket\n3️⃣ Date night with statement jewelry\n4️⃣ Brunch ready with sandals\n5️⃣ Evening glam with heels\n\nVersatility is luxury."
+        example: "5 ways to style one dress\n\nSwipe to see how our signature midi dress transforms from office to evening.\n\n1. Corporate chic with blazer\n2. Casual weekend with denim jacket\n3. Date night with statement jewelry\n4. Brunch ready with sandals\n5. Evening glam with heels\n\nVersatility is luxury."
       }
     ],
     tiktok: [

@@ -1,6 +1,5 @@
 import { InsightCard } from "@/components/ai/InsightCard";
 import { CreatorNetwork } from "@/components/creators/CreatorNetwork";
-import { formatCompactNumber, formatPercent } from "@/lib/formatting";
 import { apiGet } from "@/lib/server-api";
 import type { Creator } from "@/lib/types";
 
@@ -23,10 +22,10 @@ export default async function CreatorsPage() {
       </div>
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-        <InsightCard title="Creators" value={String(creators.length)} hint={result.error ? `Fallback: ${result.error}` : "Live API data"} />
-        <InsightCard title="Verified" value={String(verifiedCount)} hint="Ready for premium briefs and paid amplification." />
-        <InsightCard title="Avg Engagement" value={formatPercent(avgEngagement, 1)} hint={`${lowRiskCount} low-risk creators`} />
-        <InsightCard title="Total Reach" value={formatCompactNumber(totalFollowers)} hint="Combined follower count across all creators." />
+        <InsightCard title="Creators" valueNumber={creators.length} valueFormat="number" hint={result.error ? `Fallback: ${result.error}` : "Live API data"} />
+        <InsightCard title="Verified" valueNumber={verifiedCount} valueFormat="number" hint="Ready for premium briefs and paid amplification." />
+        <InsightCard title="Avg Engagement" valueNumber={avgEngagement} valueFormat="percent" valueFractionDigits={1} hint={`${lowRiskCount} low-risk creators`} />
+        <InsightCard title="Total Reach" valueNumber={totalFollowers} valueFormat="compact" valueFractionDigits={1} hint="Combined follower count across all creators." />
       </div>
 
       <CreatorNetwork initialCreators={creators} />

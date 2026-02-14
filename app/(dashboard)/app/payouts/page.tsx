@@ -1,6 +1,6 @@
 import { InsightCard } from "@/components/ai/InsightCard";
 import { PayoutsWorkspace } from "@/components/payouts/PayoutsWorkspace";
-import { formatCurrency, formatNumber } from "@/lib/formatting";
+import { formatCurrency } from "@/lib/formatting";
 import { apiGet } from "@/lib/server-api";
 import type { Campaign, Creator, Payout } from "@/lib/types";
 
@@ -30,10 +30,10 @@ export default async function PayoutsPage() {
       </div>
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-        <InsightCard title="Total Payouts" value={formatNumber(payouts.length)} hint={payoutResult.error ? `Fallback: ${payoutResult.error}` : `${formatCurrency(totalAmount)} total value`} />
-        <InsightCard title="Pending Approval" value={String(pending.length)} hint={formatCurrency(pendingAmount)} />
-        <InsightCard title="Paid Out" value={formatCurrency(paidAmount)} hint="Settled payouts this period" />
-        <InsightCard title="Risk Holds" value={String(heldCount)} hint="Flagged for manual review" />
+        <InsightCard title="Total Payouts" valueNumber={payouts.length} valueFormat="number" hint={payoutResult.error ? `Fallback: ${payoutResult.error}` : `${formatCurrency(totalAmount)} total value`} />
+        <InsightCard title="Pending Approval" valueNumber={pending.length} valueFormat="number" hint={formatCurrency(pendingAmount)} />
+        <InsightCard title="Paid Out" valueNumber={paidAmount} valueFormat="currency" hint="Settled payouts this period" />
+        <InsightCard title="Risk Holds" valueNumber={heldCount} valueFormat="number" hint="Flagged for manual review" />
       </div>
 
       <PayoutsWorkspace initialPayouts={payouts} creators={creators} campaigns={campaigns} />

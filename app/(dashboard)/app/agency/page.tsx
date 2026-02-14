@@ -1,7 +1,6 @@
 import { InsightCard } from "@/components/ai/InsightCard";
 import { AgencyPortfolio } from "@/components/agency/AgencyPortfolio";
 import { getDemoAgencyClients } from "@/lib/demo-data";
-import { formatCurrency } from "@/lib/formatting";
 
 export default function AgencyPage() {
   const clients = getDemoAgencyClients();
@@ -20,10 +19,10 @@ export default function AgencyPage() {
       </div>
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-        <InsightCard title="Managed Clients" value={String(clients.length)} hint="Current active retainers." />
-        <InsightCard title="Portfolio MRR" value={formatCurrency(totalMrr)} hint="Estimated recurring account value." />
-        <InsightCard title="Strong Accounts" value={String(strongCount)} hint={`${watchCount} watch | ${riskCount} risk`} />
-        <InsightCard title="Live Campaigns" value={String(totalCampaigns)} hint="Active campaigns across all clients." />
+        <InsightCard title="Managed Clients" valueNumber={clients.length} valueFormat="number" hint="Current active retainers." />
+        <InsightCard title="Portfolio MRR" valueNumber={totalMrr} valueFormat="currency" hint="Estimated recurring account value." />
+        <InsightCard title="Strong Accounts" valueNumber={strongCount} valueFormat="number" hint={`${watchCount} watch | ${riskCount} risk`} />
+        <InsightCard title="Live Campaigns" valueNumber={totalCampaigns} valueFormat="number" hint="Active campaigns across all clients." />
       </div>
 
       <AgencyPortfolio clients={clients} />

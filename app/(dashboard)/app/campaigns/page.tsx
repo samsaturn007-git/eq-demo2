@@ -2,7 +2,6 @@ import Link from "next/link";
 import { InsightCard } from "@/components/ai/InsightCard";
 import { CampaignPortfolio } from "@/components/campaigns/CampaignPortfolio";
 import { Button } from "@/components/ui/button";
-import { formatCurrency, formatPercent } from "@/lib/formatting";
 import { apiGet } from "@/lib/server-api";
 import type { Campaign } from "@/lib/types";
 
@@ -31,10 +30,10 @@ export default async function CampaignsPage() {
       </div>
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-        <InsightCard title="Total Campaigns" value={String(campaigns.length)} hint="Across all lifecycle stages." />
+        <InsightCard title="Total Campaigns" valueNumber={campaigns.length} valueFormat="number" hint="Across all lifecycle stages." />
         <InsightCard title="Live / Recruiting" value={`${liveCount} / ${recruitingCount}`} hint={`${draftCount} in draft`} />
-        <InsightCard title="Allocated Budget" value={formatCurrency(totalBudget)} hint={result.error ? `Fallback: ${result.error}` : "Live API data"} />
-        <InsightCard title="Avg Commission" value={formatPercent(avgCommission, 1)} hint="Blended rate across portfolio." />
+        <InsightCard title="Allocated Budget" valueNumber={totalBudget} valueFormat="currency" hint={result.error ? `Fallback: ${result.error}` : "Live API data"} />
+        <InsightCard title="Avg Commission" valueNumber={avgCommission} valueFormat="percent" valueFractionDigits={1} hint="Blended rate across portfolio." />
       </div>
 
       <CampaignPortfolio initialCampaigns={campaigns} />

@@ -2,10 +2,12 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { Avatar } from "@/components/ui/Avatar";
 import { Badge } from "@/components/ui/Badge";
 import { FilterBar } from "@/components/ui/FilterBar";
 import { Modal } from "@/components/ui/Modal";
 import { SlideOver } from "@/components/ui/SlideOver";
+import { useToast } from "@/components/ui/ToastProvider";
 import { formatCurrency, formatDate } from "@/lib/formatting";
 import type { Campaign, Creator, Payout, PayoutStatus } from "@/lib/types";
 
@@ -16,6 +18,7 @@ type PayoutsWorkspaceProps = {
 };
 
 export function PayoutsWorkspace({ initialPayouts, creators, campaigns }: PayoutsWorkspaceProps) {
+  const { notify } = useToast();
   const [payouts, setPayouts] = useState(initialPayouts);
   const [search, setSearch] = useState("");
   const [statusFilters, setStatusFilters] = useState<PayoutStatus[]>([]);
@@ -40,20 +43,41 @@ export function PayoutsWorkspace({ initialPayouts, creators, campaigns }: Payout
   const selectedSet = useMemo(() => new Set(selectedIds), [selectedIds]);
   const invoicePayout = invoiceId ? payouts.find((payout) => payout.id === invoiceId) ?? null : null;
 
-  async function approvePayout(payoutId: string) {
+  async function approvePayout(payoutId: string, silent = false) {
     const response = await fetch("/api/payouts", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ payoutId })
     });
 
-    if (!response.ok) return;
+    if (!response.ok) {
+      if (!silent) {
+        notify({
+          tone: "error",
+          title: "Payout approval failed",
+          description: "The payout could not be approved."
+        });
+      }
+      return;
+    }
 
     setPayouts((prev) => prev.map((payout) => (payout.id === payoutId ? { ...payout, status: "approved" } : payout)));
+    if (!silent) {
+      notify({
+        tone: "success",
+        title: "Payout approved",
+        description: `Payout ${payoutId.slice(0, 8)} moved to approved.`
+      });
+    }
   }
 
   async function approveSelected() {
-    await Promise.all(selectedIds.map((id) => approvePayout(id)));
+    await Promise.all(selectedIds.map((id) => approvePayout(id, true)));
+    notify({
+      tone: "success",
+      title: `${selectedIds.length} payouts processed`,
+      description: "Batch approval completed."
+    });
     setSelectedIds([]);
   }
 
@@ -108,7 +132,7 @@ export function PayoutsWorkspace({ initialPayouts, creators, campaigns }: Payout
       ) : null}
 
       <div className="eq-surface overflow-x-auto rounded-2xl p-0">
-        <table className="w-full text-left text-sm">
+        <table className="w-full min-w-[920px] text-left text-sm">
           <thead>
             <tr className="border-b border-slate-100 dark:border-white/10">
               <th className="px-4 py-3" />
@@ -133,15 +157,23 @@ export function PayoutsWorkspace({ initialPayouts, creators, campaigns }: Payout
                 <td className="px-4 py-3 font-medium">{payout.id.slice(0, 8)}</td>
                 <td className="px-4 py-3">
                   {payout.creator_id ? (
-                    <Link href={`/app/creators/${payout.creator_id}`} className="text-magenta hover:underline">
-                      {creatorMap.get(payout.creator_id)?.handle ?? payout.creator_id.slice(0, 8)}
-                    </Link>
+                    <div className="flex items-center gap-2">
+                      <Avatar label={creatorMap.get(payout.creator_id)?.handle ?? payout.creator_id.slice(0, 8)} size="sm" accent />
+                      <Link href={`/app/creators/${payout.creator_id}`} className="text-magenta hover:underline">
+                        {creatorMap.get(payout.creator_id)?.handle ?? payout.creator_id.slice(0, 8)}
+                      </Link>
+                    </div>
                   ) : "-"}
                 </td>
                 <td className="px-4 py-3 text-xs text-slate-500">{payout.campaign_id ? campaignMap.get(payout.campaign_id)?.name ?? payout.campaign_id.slice(0, 8) : "-"}</td>
                 <td className="px-4 py-3 font-medium">{formatCurrency(Number(payout.amount ?? 0))}</td>
                 <td className="px-4 py-3">
-                  <Badge variant={payout.status === "paid" || payout.status === "approved" ? "success" : payout.status === "failed" ? "danger" : "warning"}>{payout.status}</Badge>
+                  <Badge variant={payout.status === "paid" || payout.status === "approved" ? "success" : payout.status === "failed" ? "danger" : "warning"}>
+                    <span className="inline-flex items-center gap-1.5 capitalize">
+                      {payout.status === "pending" ? <span className="eq-status-dot bg-amber-500" /> : null}
+                      <span>{payout.status}</span>
+                    </span>
+                  </Badge>
                 </td>
                 <td className="px-4 py-3">
                   <div className="flex items-center gap-2">
@@ -161,7 +193,18 @@ export function PayoutsWorkspace({ initialPayouts, creators, campaigns }: Payout
         open={scheduleOpen}
         onClose={() => setScheduleOpen(false)}
         title="Payout Scheduling"
-        footer={<button type="button" onClick={() => setScheduleOpen(false)} className="rounded-md bg-magenta px-3 py-1.5 text-xs font-medium text-white">Apply Schedule</button>}
+        footer={<button
+          type="button"
+          onClick={() => {
+            setScheduleOpen(false);
+            notify({
+              tone: "success",
+              title: "Schedule updated",
+              description: scheduleMode === "date" ? `Next payout run on ${scheduleDate || "selected date"}.` : "Automated payout cadence updated."
+            });
+          }}
+          className="rounded-md bg-magenta px-3 py-1.5 text-xs font-medium text-white"
+        >Apply Schedule</button>}
       >
         <div className="space-y-2 text-sm">
           <label className="flex items-center gap-2">
@@ -200,7 +243,19 @@ export function PayoutsWorkspace({ initialPayouts, creators, campaigns }: Payout
             <p className="text-xs text-slate-500">Campaign: {invoicePayout.campaign_id ? campaignMap.get(invoicePayout.campaign_id)?.name ?? invoicePayout.campaign_id : "-"}</p>
             <p className="text-xs text-slate-500">Amount: {formatCurrency(Number(invoicePayout.amount ?? 0))}</p>
             <p className="text-xs text-slate-500">Date: {formatDate(invoicePayout.created_at)}</p>
-            <button type="button" className="rounded-md bg-magenta px-3 py-1.5 text-xs font-medium text-white">Download PDF</button>
+            <button
+              type="button"
+              onClick={() =>
+                notify({
+                  tone: "info",
+                  title: "Invoice generated",
+                  description: "Demo PDF export queued."
+                })
+              }
+              className="rounded-md bg-magenta px-3 py-1.5 text-xs font-medium text-white"
+            >
+              Download PDF
+            </button>
           </div>
         ) : null}
       </SlideOver>

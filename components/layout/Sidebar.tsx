@@ -1,101 +1,124 @@
 "use client";
 
+import type { Icon } from "@phosphor-icons/react";
+import {
+  Buildings,
+  ChartLineUp,
+  ChatCenteredText,
+  CompassTool,
+  CurrencyCircleDollar,
+  FileText,
+  FlowArrow,
+  GearSix,
+  HandCoins,
+  House,
+  MegaphoneSimple,
+  Palette,
+  ShoppingBagOpen,
+  UsersThree
+} from "@phosphor-icons/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { EquatorLogo } from "@/components/branding/EquatorLogo";
 import { cn } from "@/lib/utils";
 
+type NavItem = {
+  href: string;
+  label: string;
+  icon: Icon;
+};
+
 const NAV_SECTIONS = [
   {
     label: "Overview",
     items: [
-      { href: "/app/home", label: "Home", icon: "HM" },
-      { href: "/app/strategy", label: "Strategy", icon: "ST" },
-      { href: "/app/analytics", label: "Analytics", icon: "AN" }
+      { href: "/app/home", label: "Home", icon: House },
+      { href: "/app/strategy", label: "Strategy", icon: CompassTool },
+      { href: "/app/analytics", label: "Analytics", icon: ChartLineUp }
     ]
   },
   {
     label: "Operations",
     items: [
-      { href: "/app/campaigns", label: "Campaigns", icon: "CP" },
-      { href: "/app/creators", label: "Creators", icon: "CR" },
-      { href: "/app/content", label: "Content", icon: "CO" },
-      { href: "/app/inbox", label: "Inbox", icon: "IN" },
-      { href: "/app/automations", label: "Automations", icon: "AU" }
+      { href: "/app/campaigns", label: "Campaigns", icon: MegaphoneSimple },
+      { href: "/app/creators", label: "Creators", icon: UsersThree },
+      { href: "/app/content", label: "Content", icon: FileText },
+      { href: "/app/inbox", label: "Inbox", icon: ChatCenteredText },
+      { href: "/app/automations", label: "Automations", icon: FlowArrow }
     ]
   },
   {
     label: "Finance",
     items: [
-      { href: "/app/profit", label: "Profit", icon: "PF" },
-      { href: "/app/orders", label: "Orders", icon: "OR" },
-      { href: "/app/payouts", label: "Payouts", icon: "PO" }
+      { href: "/app/profit", label: "Profit", icon: CurrencyCircleDollar },
+      { href: "/app/orders", label: "Orders", icon: ShoppingBagOpen },
+      { href: "/app/payouts", label: "Payouts", icon: HandCoins }
     ]
   },
   {
     label: "Workspace",
     items: [
-      { href: "/app/brand", label: "Brand", icon: "BR" },
-      { href: "/app/agency", label: "Agency", icon: "AG" },
-      { href: "/app/settings", label: "Settings", icon: "SE" }
+      { href: "/app/brand", label: "Brand", icon: Palette },
+      { href: "/app/agency", label: "Agency", icon: Buildings },
+      { href: "/app/settings", label: "Settings", icon: GearSix }
     ]
   }
-];
+] satisfies Array<{ label: string; items: NavItem[] }>;
 
 export function Sidebar() {
   const pathname = usePathname();
 
   return (
-    <aside className="border-b border-slate-100 bg-white dark:border-white/5 dark:bg-[#0e0e16] md:h-screen md:w-[17rem] md:border-b-0 md:border-r">
-      <div className="px-5 py-5">
-        <EquatorLogo showName size="md" />
-        <p className="mt-4 text-[11px] font-medium uppercase tracking-[0.15em] text-magenta">Revenue OS</p>
-      </div>
+    <aside className="z-40 border-b border-slate-100/80 bg-white/85 backdrop-blur-xl dark:border-white/10 dark:bg-[#0e0e16]/90 md:fixed md:inset-y-0 md:left-0 md:w-[17rem] md:border-b-0 md:bg-transparent md:p-3">
+      <div className="eq-liquid-sidebar relative rounded-none md:h-full md:rounded-[1.4rem]">
+        <div className="pointer-events-none absolute -left-8 top-20 h-36 w-36 rounded-full bg-fuchsia-300/18 blur-3xl dark:bg-fuchsia-500/10" />
 
-      <nav className="flex gap-1 overflow-x-auto px-3 py-2 md:block md:space-y-5 md:overflow-visible md:px-3 md:py-0">
-        {NAV_SECTIONS.map((section) => (
-          <div key={section.label}>
-            <p className="mb-1 hidden px-3 text-[10px] font-medium uppercase tracking-[0.15em] text-slate-400 dark:text-slate-500 md:block">
-              {section.label}
-            </p>
-            <div className="flex gap-1 md:flex-col">
-              {section.items.map((item) => {
-                const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
-
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className={cn(
-                      "group flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] font-medium whitespace-nowrap transition-all",
-                      active
-                        ? "bg-magenta/[0.08] text-magenta dark:bg-magenta/10 dark:text-magenta-400"
-                        : "text-slate-500 hover:bg-slate-50 hover:text-slate-700 dark:text-slate-400 dark:hover:bg-white/[0.03] dark:hover:text-slate-200"
-                    )}
-                  >
-                    <span
-                      className={cn(
-                        "inline-flex h-6 w-6 items-center justify-center rounded-md text-[9px] font-semibold tracking-wide",
-                        active
-                          ? "bg-magenta/15 text-magenta dark:bg-magenta/20 dark:text-magenta-300"
-                          : "bg-slate-100 text-slate-400 dark:bg-white/5 dark:text-slate-500"
-                      )}
-                    >
-                      {item.icon}
-                    </span>
-                    {item.label}
-                  </Link>
-                );
-              })}
-            </div>
+        <div className="relative z-10 md:flex md:h-full md:flex-col">
+          <div className="px-5 py-5">
+            <EquatorLogo showName size="md" />
           </div>
-        ))}
-      </nav>
 
-      <div className="hidden px-4 pb-5 pt-4 md:block">
-        <div className="rounded-lg border border-slate-100 bg-slate-50/50 p-3 dark:border-white/5 dark:bg-white/[0.02]">
-          <p className="text-[10px] font-medium uppercase tracking-[0.15em] text-slate-400">Demo Mode</p>
-          <p className="mt-1.5 text-[12px] leading-relaxed text-slate-500 dark:text-slate-400">Mock data auto-fills when live data is empty.</p>
+          <nav className="flex gap-1 overflow-x-auto px-3 pb-3 md:mt-1 md:block md:flex-1 md:space-y-5 md:overflow-y-auto md:overflow-x-hidden md:px-3 md:pb-4">
+            {NAV_SECTIONS.map((section) => (
+              <div key={section.label}>
+                <p className="mb-1 hidden px-3 text-[10px] font-semibold uppercase tracking-[0.15em] text-slate-400 dark:text-slate-500 md:block">
+                  {section.label}
+                </p>
+                <div className="flex gap-1 md:flex-col">
+                  {section.items.map((item) => {
+                    const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+                    const IconComponent = item.icon;
+
+                    return (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        aria-current={active ? "page" : undefined}
+                        className={cn(
+                          "eq-liquid-nav group relative flex items-center gap-2.5 rounded-xl border px-3 py-2 text-[13px] font-medium whitespace-nowrap transition-all duration-200",
+                          active
+                            ? "eq-liquid-nav-active border-magenta/18 bg-white/42 text-magenta shadow-[0_8px_18px_rgba(15,23,42,0.08)] dark:border-white/20 dark:bg-white/[0.08] dark:text-slate-100"
+                            : "border-transparent text-slate-600 hover:-translate-y-px hover:border-slate-200/90 hover:bg-white/70 hover:text-slate-800 dark:text-slate-300 dark:hover:border-white/15 dark:hover:bg-white/10 dark:hover:text-slate-100"
+                        )}
+                      >
+                        <span
+                          className={cn(
+                            "inline-flex h-7 w-7 items-center justify-center rounded-lg transition-all duration-200 group-hover:scale-105",
+                            active
+                              ? "bg-white/75 text-magenta dark:bg-white/15 dark:text-slate-100"
+                              : "bg-slate-100/90 text-slate-500 group-hover:bg-slate-200/80 dark:bg-white/10 dark:text-slate-400 dark:group-hover:bg-white/20 dark:group-hover:text-slate-200"
+                          )}
+                        >
+                          <IconComponent size={15} weight={active ? "fill" : "regular"} />
+                        </span>
+                        <span className="truncate">{item.label}</span>
+                      </Link>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </nav>
         </div>
       </div>
     </aside>

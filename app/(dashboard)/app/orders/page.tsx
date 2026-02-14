@@ -1,6 +1,6 @@
 import { InsightCard } from "@/components/ai/InsightCard";
 import { OrdersWorkspace } from "@/components/orders/OrdersWorkspace";
-import { formatCurrency, formatNumber, formatPercent } from "@/lib/formatting";
+import { formatPercent } from "@/lib/formatting";
 import { apiGet } from "@/lib/server-api";
 import type { Campaign, Creator, Order } from "@/lib/types";
 
@@ -29,9 +29,9 @@ export default async function OrdersPage() {
       </div>
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-        <InsightCard title="Total Orders" value={formatNumber(orders.length)} hint={orderResult.error ? `Fallback: ${orderResult.error}` : "Live API data"} />
-        <InsightCard title="Revenue" value={formatCurrency(revenue)} hint={`${deliveredCount} delivered orders`} />
-        <InsightCard title="Estimated Margin" value={formatCurrency(margin)} hint={`Margin rate: ${formatPercent(marginRate, 1)}`} />
+        <InsightCard title="Total Orders" valueNumber={orders.length} valueFormat="number" hint={orderResult.error ? `Fallback: ${orderResult.error}` : "Live API data"} />
+        <InsightCard title="Revenue" valueNumber={revenue} valueFormat="currency" hint={`${deliveredCount} delivered orders`} />
+        <InsightCard title="Estimated Margin" valueNumber={margin} valueFormat="currency" hint={`Margin rate: ${formatPercent(marginRate, 1)}`} />
         <InsightCard title="Conversion" value={`${deliveredCount}/${orders.length}`} hint="Delivered / total orders ratio" />
       </div>
 
