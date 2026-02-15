@@ -72,13 +72,14 @@ export function Sidebar() {
     <aside className="z-40 border-b border-slate-100/80 bg-white/85 backdrop-blur-xl dark:border-white/10 dark:bg-[#0e0e16]/90 md:fixed md:inset-y-0 md:left-0 md:w-[17rem] md:border-b-0 md:bg-transparent md:p-3">
       <div className="eq-liquid-sidebar relative rounded-none md:h-full md:rounded-[1.4rem]">
         <div className="pointer-events-none absolute -left-8 top-20 h-36 w-36 rounded-full bg-fuchsia-300/18 blur-3xl dark:bg-fuchsia-500/10" />
+        <div className="pointer-events-none absolute -right-6 top-28 h-28 w-28 rounded-full bg-cyan-300/14 blur-3xl dark:bg-cyan-500/8" />
 
         <div className="relative z-10 md:flex md:h-full md:flex-col">
           <div className="px-5 py-5">
-            <EquatorLogo showName size="md" />
+            <EquatorLogo size="lg" />
           </div>
 
-          <nav className="flex gap-1 overflow-x-auto px-3 pb-3 md:mt-1 md:block md:flex-1 md:space-y-5 md:overflow-y-auto md:overflow-x-hidden md:px-3 md:pb-4">
+          <nav className="eq-sidebar-scroll flex gap-1 overflow-x-auto px-3 pb-3 md:mt-1 md:block md:flex-1 md:space-y-5 md:overflow-y-auto md:overflow-x-hidden md:px-3 md:pb-4">
             {NAV_SECTIONS.map((section) => (
               <div key={section.label}>
                 <p className="mb-1 hidden px-3 text-[10px] font-semibold uppercase tracking-[0.15em] text-slate-400 dark:text-slate-500 md:block">

@@ -1,8 +1,9 @@
 "use client";
 
 import { Buildings, Command, SignOut } from "@phosphor-icons/react";
-import { useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useMemo } from "react";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { Input } from "@/components/ui/input";
 
@@ -10,25 +11,50 @@ type TopbarProps = {
   businessId: string;
 };
 
+const PAGE_TITLES: Record<string, string> = {
+  home: "Home",
+  strategy: "Strategy",
+  analytics: "Analytics",
+  campaigns: "Campaigns",
+  creators: "Creators",
+  content: "Content",
+  inbox: "Inbox",
+  automations: "Automations",
+  profit: "Profit",
+  orders: "Orders",
+  payouts: "Payouts",
+  brand: "Brand",
+  agency: "Agency",
+  settings: "Settings"
+};
+
+function toTitleCase(value: string) {
+  return value
+    .split(/[-_]/g)
+    .filter(Boolean)
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(" ");
+}
+
+function getPageTitle(pathname: string) {
+  const segments = pathname.split("/").filter(Boolean);
+  const appIndex = segments.indexOf("app");
+  const routeSegments = appIndex >= 0 ? segments.slice(appIndex + 1) : segments;
+  const [primary, secondary] = routeSegments;
+
+  if (!primary) return "Dashboard";
+  if (primary === "campaigns" && secondary === "new") return "New Campaign";
+  return PAGE_TITLES[primary] ?? toTitleCase(primary);
+}
+
 export function Topbar({ businessId }: TopbarProps) {
-  const [today, setToday] = useState("");
-
-  useEffect(() => {
-    const formatted = new Intl.DateTimeFormat("en-IN", {
-      weekday: "short",
-      month: "short",
-      day: "numeric",
-      year: "numeric"
-    }).format(new Date());
-
-    setToday(formatted);
-  }, []);
+  const pathname = usePathname();
+  const pageTitle = useMemo(() => getPageTitle(pathname), [pathname]);
 
   return (
     <header className="flex flex-wrap items-center justify-between gap-3 overflow-x-clip border-b border-slate-100 bg-white/80 px-4 py-3 backdrop-blur-xl dark:border-white/5 dark:bg-[#0e0e16]/80 md:px-7">
       <div className="min-w-0">
-        <h1 className="font-[var(--font-display)] text-lg font-semibold text-ink">Equator</h1>
-        <p className="text-[11px] text-slate-400">{today || " "}</p>
+        <h1 className="font-[var(--font-display)] text-lg font-semibold text-ink">{pageTitle}</h1>
       </div>
 
       <div className="flex w-full min-w-0 flex-wrap items-center justify-end gap-2 md:w-auto md:flex-nowrap">
