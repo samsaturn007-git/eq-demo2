@@ -1,6 +1,6 @@
-# Next.js + Supabase Dashboard Scaffold
+# Equator Campaign Dashboard
 
-Base project scaffold using Next.js App Router, TypeScript, Tailwind CSS, ESLint, and Supabase client packages.
+Manage creator campaigns, content, orders and payouts in a Next.js dashboard backed by Supabase. The [demo guide](DEMO_FEATURES.md) walks through the sample fashion brand.
 
 ## Prerequisites
 
