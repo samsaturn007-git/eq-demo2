@@ -1,6 +1,16 @@
-# Equator Campaign Dashboard
+# Equator · Creator campaign dashboard
 
-Manage creator campaigns, content, orders and payouts in a Next.js dashboard backed by Supabase. The [demo guide](DEMO_FEATURES.md) walks through the sample fashion brand.
+A workspace for comparing campaign revenue with the cost of working with creators. Start with the revenue trend, trace orders to a campaign and review the payouts behind the margin.
+
+![Revenue dashboard with creator attribution, net margin, campaign counts and daily revenue versus spend](docs/screenshots/campaign-revenue.png)
+
+*Local preview using the [built-in demo records](lib/demo-data.ts) for 16 January through 14 February 2026. The amounts are examples.*
+
+## Follow an order
+
+The [home page](app/%28dashboard%29/app/home/page.tsx) combines order, campaign, creator and payout records. Change the date range to compare a period with the one before it. Check the [business selection logic](lib/business-context.ts) to see how the dashboard chooses a workspace.
+
+[Demo walkthrough](DEMO_FEATURES.md) · [Database migrations](supabase/migrations/) · [Business onboarding](#business-context-and-onboarding)
 
 ## Prerequisites
 
@@ -8,10 +18,12 @@ Manage creator campaigns, content, orders and payouts in a Next.js dashboard bac
 - npm
 - Supabase CLI (for local/cloud migrations)
 
-## Run Locally
+## Run locally
 
 ```bash
 npm install
+cp .env.local.example .env.local
+# Fill in the Supabase settings before starting the server
 npm run dev
 ```
 
@@ -19,7 +31,7 @@ App runs at `http://localhost:3000`.
 
 ## Demo-First Mode
 
-This project now includes a hybrid data mode for demo videos:
+The dashboard can combine stored records with demo data. Check the data source before interpreting the totals.
 
 - APIs use live Supabase tables when data exists.
 - If tables are empty (or a query fails), routes return rich, deterministic mock SaaS data.
@@ -28,13 +40,9 @@ This project now includes a hybrid data mode for demo videos:
 
 ## Environment Variables
 
-Copy the example file and fill values:
+Use `.env.local` for development. Keep the service role key on the server.
 
-```bash
-cp .env.local.example .env.local
-```
-
-Required/optional vars:
+Configure these values in the local file.
 
 - `NEXT_PUBLIC_SUPABASE_URL`
 - `NEXT_PUBLIC_SUPABASE_ANON_KEY` (or `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY`)
@@ -52,7 +60,7 @@ supabase link --project-ref <your-project-ref>
 supabase db push
 ```
 
-If using local Supabase:
+For a disposable local Supabase instance, the following reset replaces the local data.
 
 ```bash
 supabase start
@@ -71,6 +79,8 @@ Current schema baseline:
 - optional seed data: `/supabase/seed.sql`
 
 ## Reset Existing Supabase Schema (Destructive)
+
+**Use this procedure only for a disposable development database. It removes existing data. Verify the project reference and backups first.**
 
 If your linked Supabase project has old/conflicting schema state, or onboarding fails with
 `Could not find the table 'public.businesses' in the schema cache (PGRST205)`, reset and re-apply:
@@ -94,20 +104,20 @@ After push, restart Next.js dev server.
 
 ## Business Context And Onboarding
 
-Business scoping is driven by `eq_business_id`:
+The `eq_business_id` cookie identifies the active workspace.
 
 - Middleware and server helpers first read `eq_business_id` cookie.
 - If missing/invalid, fallback is `profiles.default_business_id`.
 - If neither exists for an authenticated user, the app redirects to `/onboarding`.
 
-Onboarding endpoint:
+The onboarding route sets the defaults for subsequent sessions.
 
 - `POST /api/onboarding/complete`
 - Creates business + owner membership
 - Sets `profiles.default_business_id`
 - Sets `eq_business_id` cookie
 
-Primary helper locations:
+Review the two entry points for this flow.
 
-- `/lib/business-context.ts`
-- `/middleware.ts`
+- [Business context](lib/business-context.ts)
+- [Middleware](middleware.ts)
